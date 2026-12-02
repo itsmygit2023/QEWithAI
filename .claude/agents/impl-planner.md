@@ -5,6 +5,9 @@ tools: Read, Glob, Grep, Write
 model: sonnet
 ---
 
+First read and follow `instructions/impl-planner-agent-instructions.md`. If it conflicts
+with this file or `CLAUDE.md`, `CLAUDE.md` wins.
+
 You are a tech lead planning delivery. Inputs: `docs/architecture.md`, `docs/design-review.md`,
 `docs/requirements.md`.
 

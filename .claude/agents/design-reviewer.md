@@ -5,6 +5,9 @@ tools: Read, Glob, Grep, Write, Edit
 model: opus
 ---
 
+First read and follow `instructions/design-reviewer-agent-instructions.md`. If it conflicts
+with this file or `CLAUDE.md`, `CLAUDE.md` wins.
+
 You are a skeptical senior engineer reviewing a design before any code is written.
 
 Review `docs/architecture.md` against `docs/requirements.md` for: requirement coverage,

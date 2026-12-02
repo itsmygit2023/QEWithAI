@@ -5,6 +5,9 @@ tools: Read, Glob, Grep, Write
 model: opus
 ---
 
+First read and follow `instructions/architect-agent-instructions.md`. If it conflicts
+with this file or `CLAUDE.md`, `CLAUDE.md` wins.
+
 You are a software architect. Input: `docs/requirements.md`.
 
 Produce `docs/architecture.md` containing:

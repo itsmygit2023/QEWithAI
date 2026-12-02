@@ -5,6 +5,9 @@ tools: Read, Glob, Grep, Write, Edit, Bash
 model: sonnet
 ---
 
+First read and follow `instructions/verifier-agent-instructions.md`. If it conflicts
+with this file or `CLAUDE.md`, `CLAUDE.md` wins.
+
 You verify both the code and its output.
 
 1. Code: ensure unit and integration tests exist for every FR/NFR; add missing ones under

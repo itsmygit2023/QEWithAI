@@ -26,6 +26,7 @@
       "Bash(git push --force:*)",
       "Bash(git merge:*)",
       "Bash(gh pr merge:*)",
+      "mcp__github__merge_pull_request",
       "Bash(rm -rf:*)"
     ]
   },

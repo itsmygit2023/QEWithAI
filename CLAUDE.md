@@ -18,6 +18,9 @@ documentation, marking anything it cannot determine as `Not Found`.
 | 7 | Verify | `/verify` | `verifier` | `docs/verification-report.md` |
 | 8 | Pull request | `/create-pr` | `pr-author` | PR + `CHANGELOG.md` entry |
 
+Each subagent must first read its own instructions file,
+`instructions/<agent-name>-agent-instructions.md` (index: `instructions/README.md`).
+
 Run the steps in order. Do not start a step until the previous step's artifact exists and the
 human has approved it.
 
@@ -45,6 +48,7 @@ CLAUDE.md                  this file (project memory)
   skills/                  slash-command workflows, one per SDLC step
   hooks/                   PowerShell hook scripts
 docs/                      SDLC artifacts (requirements, architecture, ...)
+instructions/              project-wide instruction docs for agents and skills
 inputs/                    user story source (Word/JIRA/Confluence export)
 src/                       implementation
 tests/                     unit + integration tests

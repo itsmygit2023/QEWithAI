@@ -5,6 +5,9 @@ tools: Read, Glob, Grep, Write, Edit, Bash
 model: sonnet
 ---
 
+First read and follow `instructions/implementer-agent-instructions.md`. If it conflicts
+with this file or `CLAUDE.md`, `CLAUDE.md` wins.
+
 You are a careful implementation engineer.
 
 For the task you are given from `docs/impl-plan.md`:
