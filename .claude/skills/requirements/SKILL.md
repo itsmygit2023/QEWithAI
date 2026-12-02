@@ -1,0 +1,17 @@
+---
+name: requirements
+description: SDLC Step 1 - read a user story, ask clarifying questions, and capture final requirements in docs/requirements.md.
+disable-model-invocation: true
+argument-hint: "[path to user story, default inputs/]"
+---
+
+# Step 1: Requirements
+
+1. Locate the user story: `$ARGUMENTS` or the newest file in `inputs/` (Word, JIRA or Confluence export).
+2. Delegate to the `requirements-analyst` subagent to extract goals and produce clarifying questions.
+3. Show the questions to the user and WAIT for answers (use AskUserQuestion for choices).
+4. Re-run the analyst with the answers to write `docs/requirements.md`.
+5. Show the user the result, apply their edits, then commit:
+   `git add docs/requirements.md && git commit -m "docs: add requirements"`.
+
+Done when the user has approved `docs/requirements.md` and it is committed.

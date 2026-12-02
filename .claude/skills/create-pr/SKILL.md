@@ -1,0 +1,15 @@
+---
+name: create-pr
+description: SDLC Step 8 - create the pull request with summary, changes, test evidence, known limitations, reviewer checklist, and a changelog entry.
+disable-model-invocation: true
+---
+
+# Step 8: Pull Request
+
+Prerequisite: `docs/verification-report.md` shows all tests passing.
+
+1. Delegate to the `pr-author` subagent.
+2. Confirm with the user before pushing and opening the PR.
+3. The PR description must include: Summary, Changes Made, Test Evidence,
+   Known Limitations, Reviewer Checklist.
+4. Update `CHANGELOG.md`. Return the PR URL. Never merge.
