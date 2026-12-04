@@ -137,9 +137,10 @@ tests/                           unit + integration tests
 
 ## Commands
 
-Fill in once the tech stack is chosen in `docs/architecture.md`:
+Run from the repo root (Node 18+; API on :3001, web on :5173 with `/api` proxied to the API):
 
-- Install: `Not Found`
-- Test: `Not Found`
+- Install: `npm run install:all`
+- Test: `npm test` (vitest in `src/backend` and `src/frontend`)
+- Build: `npm run build`
 - Lint: `Not Found`
-- Run: `Not Found`
+- Run: `npm run dev` (starts API + web together; open http://localhost:5173)
