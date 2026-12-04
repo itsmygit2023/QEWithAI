@@ -1,14 +1,12 @@
 import { Link, useNavigate } from 'react-router-dom';
+import { clearSession, getUser } from '../auth/session';
 
 export default function Header() {
   const navigate = useNavigate();
-  const user = (() => {
-    try { return JSON.parse(localStorage.getItem('user') || 'null'); } catch { return null; }
-  })();
+  const user = getUser();
 
   function handleLogout() {
-    localStorage.removeItem('token');
-    localStorage.removeItem('user');
+    clearSession();
     navigate('/');
     window.location.reload();
   }

@@ -1,7 +1,8 @@
 import { Router, Request, Response } from 'express';
 import { flights } from '../data/seed';
 import { listAirports } from '../data/airports';
-import { Flight } from '../types';
+import { searchFlights } from '../services/flightSearch';
+import { parseBoundedInt } from '../utils/params';
 
 export const flightsRouter = Router();
 
@@ -17,27 +18,18 @@ flightsRouter.get('/search', (req: Request, res: Response): void => {
     return;
   }
 
-  const passengerCount = parseInt(passengers || '1', 10);
-  if (isNaN(passengerCount) || passengerCount < 1 || passengerCount > 9) {
+  const passengerCount = parseBoundedInt(passengers, 1, 1, 9);
+  if (passengerCount === null) {
     res.status(400).json({ error: 'passengers must be between 1 and 9' });
     return;
   }
 
-  const originLower = origin.toLowerCase();
-  const destLower = destination.toLowerCase();
-
-  let results: Flight[] = flights.filter(
-    (f) =>
-      f.origin.toLowerCase().includes(originLower) &&
-      f.destination.toLowerCase().includes(destLower) &&
-      f.seats_available >= passengerCount
-  );
-
-  if (departure_date) {
-    const targetDate = departure_date.substring(0, 10);
-    const dated = results.filter((f) => f.departure_at.startsWith(targetDate));
-    if (dated.length > 0) results = dated;
-  }
+  const results = searchFlights(flights, {
+    origin,
+    destination,
+    departureDate: departure_date,
+    passengers: passengerCount,
+  });
 
   if (results.length === 0) {
     res.json({
@@ -47,6 +39,5 @@ flightsRouter.get('/search', (req: Request, res: Response): void => {
     return;
   }
 
-  results.sort((a, b) => a.price - b.price);
   res.json({ flights: results, total: results.length });
 });

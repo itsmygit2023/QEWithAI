@@ -2,6 +2,8 @@ import { useState, FormEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { isAxiosError } from 'axios';
 import { login, register } from '../api';
+import { saveSession } from '../auth/session';
+import { INPUT_CLASS } from '../components/FormField';
 
 type Mode = 'login' | 'register';
 
@@ -30,8 +32,7 @@ export default function Auth() {
         mode === 'login'
           ? await login(email, password)
           : await register(form.get('name') as string, email, password);
-      localStorage.setItem('token', result.token);
-      localStorage.setItem('user', JSON.stringify(result.user));
+      saveSession(result.token, result.user);
       navigate('/');
     } catch (err) {
       setError(errorMessage(err));
@@ -39,9 +40,6 @@ export default function Auth() {
       setSubmitting(false);
     }
   }
-
-  const inputClass =
-    'w-full border border-gray-300 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500';
 
   return (
     <div className="max-w-md mx-auto px-4 py-12">
@@ -53,16 +51,16 @@ export default function Auth() {
           {mode === 'register' && (
             <div>
               <label className="block text-xs font-medium text-gray-600 mb-1" htmlFor="name">Name</label>
-              <input id="name" name="name" type="text" required className={inputClass} />
+              <input id="name" name="name" type="text" required className={INPUT_CLASS} />
             </div>
           )}
           <div>
             <label className="block text-xs font-medium text-gray-600 mb-1" htmlFor="email">Email</label>
-            <input id="email" name="email" type="email" required className={inputClass} />
+            <input id="email" name="email" type="email" required className={INPUT_CLASS} />
           </div>
           <div>
             <label className="block text-xs font-medium text-gray-600 mb-1" htmlFor="password">Password</label>
-            <input id="password" name="password" type="password" minLength={8} required className={inputClass} />
+            <input id="password" name="password" type="password" minLength={8} required className={INPUT_CLASS} />
           </div>
           {error && <p className="text-sm text-red-600" role="alert">{error}</p>}
           <button

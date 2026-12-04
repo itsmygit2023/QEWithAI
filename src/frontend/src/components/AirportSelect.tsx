@@ -1,3 +1,5 @@
+import FormField, { INPUT_CLASS } from './FormField';
+
 interface Props {
   label: string;
   name: string;
@@ -14,15 +16,14 @@ export default function AirportSelect({
 }: Props) {
   const id = `airport-${name}`;
   return (
-    <div>
-      <label htmlFor={id} className="block text-xs font-medium text-gray-600 mb-1">{label}</label>
+    <FormField label={label} htmlFor={id}>
       <select
         id={id}
         name={name}
         value={value}
         onChange={(e) => onChange(e.target.value)}
         required
-        className="w-full border border-gray-300 rounded-lg px-3 py-2.5 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+        className={INPUT_CLASS}
       >
         <option value="" disabled>{placeholder}</option>
         {airports.map((airport) => (
@@ -31,6 +32,6 @@ export default function AirportSelect({
           </option>
         ))}
       </select>
-    </div>
+    </FormField>
   );
 }

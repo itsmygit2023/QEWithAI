@@ -1,22 +1,28 @@
 import axios from 'axios';
-import { Flight, Hotel, FlightSearchParams, HotelSearchParams } from '../types';
+import { getToken } from '../auth/session';
+import { Flight, Hotel, FlightSearchParams, HotelSearchParams, User } from '../types';
+
+interface AuthResult {
+  token: string;
+  user: User;
+}
 
 const api = axios.create({ baseURL: '/api' });
 
 api.interceptors.request.use((config) => {
-  const token = localStorage.getItem('token');
+  const token = getToken();
   if (token) config.headers.Authorization = `Bearer ${token}`;
   return config;
 });
 
 export async function register(name: string, email: string, password: string) {
   const { data } = await api.post('/auth/register', { name, email, password });
-  return data as { token: string; user: { id: string; name: string; email: string; role: string } };
+  return data as AuthResult;
 }
 
 export async function login(email: string, password: string) {
   const { data } = await api.post('/auth/login', { email, password });
-  return data as { token: string; user: { id: string; name: string; email: string; role: string } };
+  return data as AuthResult;
 }
 
 export async function getAirports() {

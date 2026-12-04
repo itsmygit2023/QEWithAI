@@ -1,6 +1,7 @@
 import { Router, Request, Response } from 'express';
 import { hotels } from '../data/seed';
-import { Hotel } from '../types';
+import { countNights, searchHotels } from '../services/hotelSearch';
+import { parseBoundedInt } from '../utils/params';
 
 export const hotelsRouter = Router();
 
@@ -12,28 +13,13 @@ hotelsRouter.get('/search', (req: Request, res: Response): void => {
     return;
   }
 
-  const guestCount = parseInt(guests || '1', 10);
-  if (isNaN(guestCount) || guestCount < 1 || guestCount > 10) {
+  if (parseBoundedInt(guests, 1, 1, 10) === null) {
     res.status(400).json({ error: 'guests must be between 1 and 10' });
     return;
   }
 
-  const cityLower = city.toLowerCase();
-  let results: Hotel[] = hotels.filter((h) =>
-    h.city.toLowerCase().includes(cityLower)
-  );
-
-  let nights = 1;
-  if (checkin && checkout) {
-    const checkInDate = new Date(checkin);
-    const checkOutDate = new Date(checkout);
-    if (!isNaN(checkInDate.getTime()) && !isNaN(checkOutDate.getTime())) {
-      const diff = Math.ceil(
-        (checkOutDate.getTime() - checkInDate.getTime()) / (1000 * 60 * 60 * 24)
-      );
-      if (diff > 0) nights = diff;
-    }
-  }
+  const nights = countNights(checkin, checkout);
+  const results = searchHotels(hotels, city);
 
   if (results.length === 0) {
     res.json({
@@ -44,6 +30,5 @@ hotelsRouter.get('/search', (req: Request, res: Response): void => {
     return;
   }
 
-  results.sort((a, b) => a.price_per_night - b.price_per_night);
   res.json({ hotels: results, nights, total: results.length });
 });
