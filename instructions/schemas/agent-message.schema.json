@@ -1,0 +1,219 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "agent-message.schema.json",
+  "title": "AgentMessage",
+  "description": "Structured communication envelope passed between agents in the SDLC pipeline. All agent-to-agent calls MUST conform to this schema. The orchestrator wraps every subagent invocation in this envelope.",
+  "type": "object",
+  "required": ["message_id", "trace_id", "from_agent", "to_agent", "step", "task_type", "input"],
+  "additionalProperties": false,
+  "properties": {
+    "message_id": {
+      "type": "string",
+      "description": "Unique identifier for this message (UUID v4 or timestamp-based string).",
+      "pattern": "^[a-zA-Z0-9_-]{8,64}$"
+    },
+    "trace_id": {
+      "type": "string",
+      "description": "Pipeline-run identifier shared across all messages in one pipeline execution. Use to correlate log lines.",
+      "pattern": "^[a-zA-Z0-9_-]{8,64}$"
+    },
+    "from_agent": {
+      "type": "string",
+      "description": "Name of the sending agent.",
+      "enum": [
+        "orchestrator",
+        "requirements-analyst",
+        "architect",
+        "design-reviewer",
+        "impl-planner",
+        "implementer",
+        "code-reviewer",
+        "verifier",
+        "pr-author",
+        "eval-agent",
+        "human"
+      ]
+    },
+    "to_agent": {
+      "type": "string",
+      "description": "Name of the receiving agent.",
+      "enum": [
+        "orchestrator",
+        "requirements-analyst",
+        "architect",
+        "design-reviewer",
+        "impl-planner",
+        "implementer",
+        "code-reviewer",
+        "verifier",
+        "pr-author",
+        "eval-agent",
+        "human"
+      ]
+    },
+    "step": {
+      "type": "integer",
+      "description": "SDLC step number (1–8) this message belongs to.",
+      "minimum": 1,
+      "maximum": 8
+    },
+    "task_type": {
+      "type": "string",
+      "description": "What the receiving agent is being asked to do.",
+      "enum": [
+        "run",
+        "clarify",
+        "approve",
+        "retry",
+        "fallback",
+        "eval",
+        "report"
+      ]
+    },
+    "input": {
+      "type": "object",
+      "description": "Agent-specific input payload. Only include context the agent needs (see agent-config.md §1).",
+      "properties": {
+        "artifact_paths": {
+          "type": "array",
+          "description": "Relative paths to files the agent should read.",
+          "items": { "type": "string" }
+        },
+        "task_id": {
+          "type": "string",
+          "description": "Task ID from impl-plan.md (Step 5 only)."
+        },
+        "parallel_group": {
+          "type": "string",
+          "description": "Parallel execution group label (Step 5 only, e.g. 'A', 'B')."
+        },
+        "constraints": {
+          "type": "array",
+          "description": "Explicit constraints or scope limits for this invocation.",
+          "items": { "type": "string" }
+        },
+        "human_answers": {
+          "type": "array",
+          "description": "Answers to clarifying questions returned by the human (Step 1).",
+          "items": { "type": "string" }
+        },
+        "retry_reason": {
+          "type": "string",
+          "description": "Why this is a retry (populated only when task_type=retry)."
+        }
+      }
+    },
+    "meta": {
+      "type": "object",
+      "description": "Routing and control metadata.",
+      "properties": {
+        "retry_count": {
+          "type": "integer",
+          "description": "How many times this message has already been retried.",
+          "minimum": 0,
+          "default": 0
+        },
+        "context_budget_tokens": {
+          "type": "integer",
+          "description": "Max tokens the agent may use for input context (from agent-config.md §1).",
+          "minimum": 1000
+        },
+        "timeout_ms": {
+          "type": "integer",
+          "description": "Max milliseconds the agent may run before timeout (from agent-config.md §3).",
+          "minimum": 1000
+        },
+        "sent_at": {
+          "type": "string",
+          "description": "ISO-8601 timestamp when the message was sent.",
+          "format": "date-time"
+        },
+        "signal": {
+          "type": "string",
+          "description": "Signal that triggered this message (see signals.md). Absent for normal flow.",
+          "enum": [
+            "STEP_COMPLETE",
+            "STEP_FAILED",
+            "EVAL_BELOW_THRESHOLD",
+            "SECRET_DETECTED",
+            "APPROVAL_REQUIRED",
+            "CIRCUIT_OPEN",
+            "TIMEOUT",
+            "PARALLEL_GROUP_DONE",
+            "PARALLEL_GROUP_FAILED"
+          ]
+        }
+      }
+    },
+    "output": {
+      "type": "object",
+      "description": "Filled by the receiving agent upon completion. Absent in outbound messages.",
+      "properties": {
+        "status": {
+          "type": "string",
+          "enum": ["success", "partial", "failed", "awaiting_approval"]
+        },
+        "artifact_paths": {
+          "type": "array",
+          "description": "Paths of files written or updated by this step.",
+          "items": { "type": "string" }
+        },
+        "not_found_items": {
+          "type": "array",
+          "description": "List of fields/sections the agent could not determine and emitted as 'Not Found'.",
+          "items": { "type": "string" }
+        },
+        "eval_scores": {
+          "type": "object",
+          "description": "Evaluation scores from eval-agent (see evaluation-framework.md).",
+          "properties": {
+            "accuracy": { "type": "number", "minimum": 0, "maximum": 1 },
+            "precision": { "type": "number", "minimum": 0, "maximum": 1 },
+            "recall": { "type": "number", "minimum": 0, "maximum": 1 },
+            "relevance": { "type": "number", "minimum": 1, "maximum": 5 },
+            "completeness": { "type": "number", "minimum": 0, "maximum": 1 },
+            "workflow_success": { "type": "boolean" },
+            "latency_ms": { "type": "integer", "minimum": 0 }
+          }
+        },
+        "error": {
+          "type": "string",
+          "description": "Error message if status=failed."
+        },
+        "summary": {
+          "type": "string",
+          "description": "One-paragraph human-readable summary of what was done.",
+          "maxLength": 1000
+        },
+        "completed_at": {
+          "type": "string",
+          "format": "date-time"
+        }
+      }
+    }
+  },
+  "examples": [
+    {
+      "message_id": "msg-20261204-001",
+      "trace_id": "run-travel-booking-20261204",
+      "from_agent": "orchestrator",
+      "to_agent": "requirements-analyst",
+      "step": 1,
+      "task_type": "run",
+      "input": {
+        "artifact_paths": ["inputs/travel-booking-prd.pdf"],
+        "constraints": [
+          "Extract all actors: Traveller, Admin, Payment-Gateway, Airline-API, Hotel-API",
+          "Flag ambiguities as numbered questions; do not guess",
+          "Emit Not Found for any missing acceptance criteria"
+        ]
+      },
+      "meta": {
+        "retry_count": 0,
+        "context_budget_tokens": 8000,
+        "timeout_ms": 600000,
+        "sent_at": "2026-12-04T09:00:00Z"
+      }
+    }
+  ]
+}

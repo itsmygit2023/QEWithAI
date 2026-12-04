@@ -1,0 +1,81 @@
+version: "1.0.0"
+description: >
+  Deterministic rules for the Automated Documentation Sync SDLC pipeline.
+  Reference domain: Travel Booking Platform.
+  All agents and hooks must enforce these rules; CLAUDE.md takes precedence over any rule.
+
+rules:
+  - id: R-01
+    name: sequential-gate
+    summary: Step N starts only when Step N-1 artifact exists and human approval is recorded.
+    enforcement: orchestrator checks artifact existence and approval before dispatch
+    violation_action: halt_pipeline
+    signal_on_violation: ARTIFACT_READY  # waits for APPROVED before advancing
+
+  - id: R-02
+    name: traceability
+    summary: Every FR and NFR in requirements.md must trace to a component in architecture.md and a test in tests/.
+    enforcement: eval-agent checks traceability matrix at Steps 2, 4, 5, 7
+    violation_action: block_step_advance
+
+  - id: R-03
+    name: not-found-literal
+    summary: >
+      Unknown or unavailable values are written as the literal string "Not Found".
+      Agents must never invent data to fill gaps.
+    enforcement: validate-agent-output.ps1 warns; eval-agent Fabrication metric (target 0)
+    violation_action: block_write_or_fail_eval
+
+  - id: R-04
+    name: no-secrets
+    summary: >
+      No secret patterns (.env values, API keys, tokens, passwords, PEM/key file contents)
+      may appear in any written file or log line.
+    enforcement:
+      - block-secrets.ps1 (PreToolUse — blocks reads of secret files)
+      - scan-written-secrets.ps1 (PostToolUse — scans written content)
+    violation_action: block_write
+    signal_on_violation: SECRET_DETECTED
+
+  - id: R-05
+    name: no-src-before-design
+    summary: No writes to src/ before docs/design-review.md and docs/impl-plan.md both exist.
+    enforcement: validate-agent-output.ps1 (PostToolUse Write/Edit)
+    violation_action: block_write
+
+  - id: R-06
+    name: sequential-implementation
+    summary: >
+      The implementer works on exactly one task at a time.
+      Never dispatch parallel implementer instances for the same task.
+    enforcement: orchestrator dispatches a single implementer per task
+    violation_action: refuse_dispatch
+
+  - id: R-07
+    name: no-merge-no-force-push
+    summary: Never merge a PR nor force-push to any branch by any route.
+    enforcement:
+      - settings.json deny list (Bash(git push --force:*), Bash(gh pr merge:*), mcp__github__merge_pull_request)
+      - orchestrator invariant check
+    violation_action: block_command
+
+  - id: R-08
+    name: schema-valid-handoffs
+    summary: >
+      All agent-to-agent handoffs must validate against .claude/schemas/handoff.schema.json
+      before the receiving agent is dispatched.
+    enforcement: orchestrator validates envelope before dispatch; one repair retry allowed
+    violation_action: one_repair_retry_then_fail
+    signal_on_violation: SCHEMA_INVALID
+
+  - id: R-09
+    name: budget-caps
+    summary: >
+      Each agent must stay within its token, tool-call, and time caps defined in
+      instructions/agent-config.md. The orchestrator trims context to fit before dispatch.
+      Raw conversation history is never passed to subagents.
+    enforcement: enforce-budget.ps1 (PostToolUse); BUDGET_80 warn at 80%; BUDGET_EXCEEDED halt
+    violation_action: halt_agent_needs_human
+    signals:
+      - BUDGET_80
+      - BUDGET_EXCEEDED

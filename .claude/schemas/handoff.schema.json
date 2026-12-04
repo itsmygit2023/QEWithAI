@@ -1,0 +1,174 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "handoff/1.0",
+  "description": "Agent-to-agent handoff envelope for the Automated Documentation Sync SDLC pipeline.",
+  "version": "1.0.0",
+  "type": "object",
+  "required": ["schema", "run_id", "step", "from", "to", "task", "inputs", "context_digest", "limits", "trace"],
+  "additionalProperties": false,
+  "properties": {
+    "schema": {
+      "type": "string",
+      "const": "handoff/1.0",
+      "description": "Schema version identifier — must be exactly 'handoff/1.0'."
+    },
+    "run_id": {
+      "type": "string",
+      "pattern": "^run-[0-9]{4,}$",
+      "description": "Unique pipeline run identifier, e.g. run-0001. Same value across all steps of one run."
+    },
+    "step": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 8,
+      "description": "SDLC step number (1=requirements … 8=pull-request)."
+    },
+    "from": {
+      "type": "string",
+      "enum": [
+        "orchestrator",
+        "requirements-analyst",
+        "architect",
+        "design-reviewer",
+        "impl-planner",
+        "implementer",
+        "code-reviewer",
+        "verifier",
+        "pr-author",
+        "eval-agent"
+      ],
+      "description": "Sending agent name."
+    },
+    "to": {
+      "type": "string",
+      "enum": [
+        "orchestrator",
+        "requirements-analyst",
+        "architect",
+        "design-reviewer",
+        "impl-planner",
+        "implementer",
+        "code-reviewer",
+        "verifier",
+        "pr-author",
+        "eval-agent"
+      ],
+      "description": "Receiving agent name."
+    },
+    "task": {
+      "type": "string",
+      "maxLength": 200,
+      "description": "One-sentence task description passed to the receiving agent, e.g. 'Order FR-1 to FR-5 into tasks'."
+    },
+    "inputs": {
+      "type": "array",
+      "minItems": 0,
+      "items": {
+        "type": "object",
+        "required": ["path", "sha256"],
+        "additionalProperties": false,
+        "properties": {
+          "path": {
+            "type": "string",
+            "description": "Repo-relative path to the input file."
+          },
+          "sha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$",
+            "description": "SHA-256 hex digest of the file contents at dispatch time."
+          }
+        }
+      },
+      "description": "Ordered list of input artifacts with integrity hashes."
+    },
+    "context_digest": {
+      "type": "string",
+      "maxLength": 1400,
+      "description": "At most 200 words summarising the relevant context for this handoff. Never raw conversation history."
+    },
+    "limits": {
+      "type": "object",
+      "required": ["max_tokens_out", "max_tool_calls", "timeout_s"],
+      "additionalProperties": false,
+      "properties": {
+        "max_tokens_out": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Maximum output tokens the receiving agent may produce."
+        },
+        "max_tool_calls": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Maximum tool calls the receiving agent may make."
+        },
+        "timeout_s": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Hard timeout in seconds for the receiving agent to complete."
+        }
+      }
+    },
+    "trace": {
+      "type": "object",
+      "required": ["parent_span_id"],
+      "additionalProperties": false,
+      "properties": {
+        "parent_span_id": {
+          "type": "string",
+          "description": "OpenTelemetry-compatible parent span ID for distributed tracing."
+        }
+      }
+    }
+  },
+  "definitions": {
+    "reply": {
+      "title": "handoff-reply/1.0",
+      "description": "Reply envelope returned by the receiving agent.",
+      "type": "object",
+      "required": ["status", "outputs", "not_found", "usage"],
+      "additionalProperties": false,
+      "properties": {
+        "status": {
+          "type": "string",
+          "enum": ["ok", "failed", "needs_human", "blocked"],
+          "description": "ok=success, failed=unrecoverable, needs_human=approval required, blocked=hook/guardrail stopped execution."
+        },
+        "outputs": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "Repo-relative paths of artifacts written."
+        },
+        "findings": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "Review findings, eval scores, or other structured observations."
+        },
+        "not_found": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "Field or data IDs that could not be determined (written as 'Not Found' in the artifact)."
+        },
+        "usage": {
+          "type": "object",
+          "required": ["tokens_in", "tokens_out", "tool_calls"],
+          "additionalProperties": false,
+          "properties": {
+            "tokens_in":   { "type": "integer" },
+            "tokens_out":  { "type": "integer" },
+            "tool_calls":  { "type": "integer" }
+          }
+        },
+        "error": {
+          "type": "object",
+          "required": ["code", "message", "retryable"],
+          "additionalProperties": false,
+          "properties": {
+            "code":      { "type": "string" },
+            "message":   { "type": "string" },
+            "retryable": { "type": "boolean" }
+          }
+        }
+      }
+    }
+  }
+}

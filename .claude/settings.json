@@ -10,6 +10,8 @@
       "Write(docs/**)",
       "Write(src/**)",
       "Write(tests/**)",
+      "Write(instructions/**)",
+      "Edit(instructions/**)",
       "Bash(git status:*)",
       "Bash(git diff:*)",
       "Bash(git log:*)",
@@ -49,6 +51,19 @@
           {
             "type": "command",
             "command": "powershell -NoProfile -ExecutionPolicy Bypass -File .claude/hooks/scan-written-secrets.ps1"
+          },
+          {
+            "type": "command",
+            "command": "powershell -NoProfile -ExecutionPolicy Bypass -File .claude/hooks/validate-agent-output.ps1"
+          }
+        ]
+      },
+      {
+        "matcher": "Read|Write|Edit|Glob|Grep|Bash|Agent",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "powershell -NoProfile -ExecutionPolicy Bypass -File .claude/hooks/trace-tool-use.ps1"
           }
         ]
       }

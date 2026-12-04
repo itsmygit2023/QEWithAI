@@ -8,6 +8,8 @@ conventions, documentation style, review rules, or prompt guidelines.
 - Never put secrets (`.env` values, keys, tokens, credentials) in these files.
 - Missing information is written as the literal string `Not Found`, never invented.
 
+---
+
 ## Per-agent instructions
 
 One file per subagent, in pipeline order. Each mirrors its definition in `../.claude/agents/`.
@@ -22,4 +24,29 @@ One file per subagent, in pipeline order. Each mirrors its definition in `../.cl
 | 6 | Code review | `code-reviewer` | [code-reviewer-agent-instructions.md](code-reviewer-agent-instructions.md) |
 | 7 | Verify | `verifier` | [verifier-agent-instructions.md](verifier-agent-instructions.md) |
 | 8 | Pull request | `pr-author` | [pr-author-agent-instructions.md](pr-author-agent-instructions.md) |
-| 1-8 | Whole pipeline | `orchestrator` | [orchestrator-agent-instructions.md](orchestrator-agent-instructions.md) |
+| 1–8 | Whole pipeline | `orchestrator` | [orchestrator-agent-instructions.md](orchestrator-agent-instructions.md) |
+| Any | Evaluation | `eval-agent` | See [evaluation-framework.md](evaluation-framework.md) |
+
+---
+
+## Cross-cutting instruction files
+
+These files apply to all agents and must be read by any agent that references them.
+
+| File | Purpose | Read by |
+|------|---------|---------|
+| [agent-config.md](agent-config.md) | Token budgets, retries, timeouts, circuit breaker, parallel execution map | `orchestrator`, all agents |
+| [guardrails.md](guardrails.md) | Input/output validation rules, approval gates, least-privilege tool access | All agents |
+| [rules.md](rules.md) | Deterministic reusable rules R-01 through R-15 | All agents |
+| [signals.md](signals.md) | Signal catalogue — events/conditions that trigger workflows | `orchestrator`, hooks |
+| [workflows.md](workflows.md) | Workflow definitions WF-01 through WF-13 (sequential + parallel routing) | `orchestrator` |
+| [evaluation-framework.md](evaluation-framework.md) | Eval metrics, rubrics, scoring thresholds, per-step procedure | `eval-agent`, `orchestrator` |
+| [observability.md](observability.md) | Tracing/logging spec, event types, trace ID convention, log format | All agents, hooks |
+
+---
+
+## Schema files
+
+| File | Purpose |
+|------|---------|
+| [schemas/agent-message.schema.json](schemas/agent-message.schema.json) | JSON Schema for agent-to-agent communication envelope |

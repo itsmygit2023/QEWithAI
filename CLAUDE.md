@@ -5,6 +5,10 @@ agents, skills, prompts, instructions and hooks. The product under development i
 **Automated Documentation Sync**: a tool that reads a repository and generates/updates its
 documentation, marking anything it cannot determine as `Not Found`.
 
+Reference domain: **Travel Booking Platform** — see `docs/travel-booking-prd.pdf`.
+
+---
+
 ## SDLC pipeline (one skill + one subagent per step)
 
 | # | Step | Skill (slash command) | Subagent | Output artifact |
@@ -18,11 +22,15 @@ documentation, marking anything it cannot determine as `Not Found`.
 | 7 | Verify | `/verify` | `verifier` | `docs/verification-report.md` |
 | 8 | Pull request | `/create-pr` | `pr-author` | PR + `CHANGELOG.md` entry |
 
+**Full pipeline:** `/orchestrate` — runs all 8 steps with routing, eval gates, and retries.
+
 Each subagent must first read its own instructions file,
 `instructions/<agent-name>-agent-instructions.md` (index: `instructions/README.md`).
 
 Run the steps in order. Do not start a step until the previous step's artifact exists and the
 human has approved it.
+
+---
 
 ## Working rules
 
@@ -38,21 +46,94 @@ human has approved it.
 - Keep functions small and self-explanatory; extract duplicated logic into shared helpers.
 - Prefer minimal, reviewable changes. Tests accompany every behavior change.
 
+---
+
+## Extended Architecture
+
+### Agent separation
+
+| Layer | Agents | Responsibility |
+|-------|--------|---------------|
+| Routing | `orchestrator` | Sequential/parallel dispatch, approval gates, signal handling, retries |
+| Domain | `requirements-analyst`, `architect`, `design-reviewer`, `impl-planner`, `implementer`, `code-reviewer`, `verifier`, `pr-author` | One step each; single responsibility |
+| Quality | `eval-agent` | Post-step evaluation: accuracy, precision, recall, relevance, completeness |
+
+### Communication protocol
+All agent-to-agent calls use the `AgentMessage` envelope defined in
+`instructions/schemas/agent-message.schema.json`. Required fields: `message_id`, `trace_id`,
+`from_agent`, `to_agent`, `step`, `task_type`, `input`.
+
+### Context budgets
+Each agent has a max input token budget (see `instructions/agent-config.md §1`).
+The orchestrator trims context to fit before dispatching — raw conversation history is
+never passed to subagents (Rule R-09).
+
+### Parallel execution (Step 5 only)
+The impl-planner tags independent tasks with `parallel-group` labels. The orchestrator
+dispatches one `implementer` per group concurrently. All other steps are sequential.
+See `instructions/workflows.md WF-12` and `instructions/agent-config.md §7`.
+
+### Signals & workflows
+Named events (STEP_COMPLETE, STEP_FAILED, EVAL_BELOW_THRESHOLD, etc.) are emitted to
+`docs/traces/pipeline.log`. The orchestrator reacts via workflows WF-01 through WF-13.
+See `instructions/signals.md` and `instructions/workflows.md`.
+
+### Guardrails
+Input/output validation, approval gates, least-privilege tool access, and secret redaction
+rules are defined in `instructions/guardrails.md`. Hooks enforce the security rules.
+
+### Deterministic rules
+15 numbered rules (R-01 through R-15) in `instructions/rules.md` cover all invariants:
+no invented data, no secrets, human approval, traceability chain, step order, etc.
+
+### Evaluation
+The `eval-agent` scores every artifact on 7 metrics before the pipeline advances.
+Thresholds and rubrics: `instructions/evaluation-framework.md`.
+Run at any time with `/eval [step]`.
+
+### Observability
+Structured log lines in `docs/traces/pipeline.log` and metrics in `docs/traces/metrics.jsonl`.
+Log format, event types, and trace ID convention: `instructions/observability.md`.
+Hooks: `trace-tool-use.ps1` (all tools), `validate-agent-output.ps1` (Write/Edit).
+
+---
+
 ## Layout
 
 ```
-CLAUDE.md                  this file (project memory)
+CLAUDE.md                        this file (project memory)
+docs/travel-booking-prd.pdf      reference PRD for the travel booking domain
 .claude/
-  settings.json            permissions + hooks (shared, committed)
-  agents/                  subagents, one per SDLC step
-  skills/                  slash-command workflows, one per SDLC step
-  hooks/                   PowerShell hook scripts
-docs/                      SDLC artifacts (requirements, architecture, ...)
-instructions/              project-wide instruction docs for agents and skills
-inputs/                    user story source (Word/JIRA/Confluence export)
-src/                       implementation
-tests/                     unit + integration tests
+  settings.json                  permissions + hooks (shared, committed)
+  agents/                        subagents — one per SDLC step + eval-agent
+  skills/                        slash-command workflows — one per step + orchestrate + eval
+  hooks/
+    block-secrets.ps1            PreToolUse: block secret file access
+    scan-written-secrets.ps1     PostToolUse: scan written files for secrets
+    check-step-artifacts.ps1     Stop: print SDLC progress summary
+    trace-tool-use.ps1           PostToolUse: append trace line to pipeline.log  [NEW]
+    validate-agent-output.ps1    PostToolUse: check required sections + R-14 gate [NEW]
+docs/                            SDLC artifacts (requirements, architecture, ...)
+  traces/                        pipeline.log + metrics.jsonl (observability)  [NEW]
+  evals/                         per-step eval reports + pipeline-summary.md   [NEW]
+instructions/
+  README.md                      agent instructions index
+  <agent>-agent-instructions.md  per-agent instructions (one per subagent)
+  agent-config.md                token budgets, retries, timeouts, circuit breaker [NEW]
+  schemas/
+    agent-message.schema.json    agent-to-agent communication protocol          [NEW]
+  guardrails.md                  input/output validation, approval gates        [NEW]
+  rules.md                       deterministic reusable rules (R-01–R-15)       [NEW]
+  signals.md                     events/conditions/triggers                     [NEW]
+  workflows.md                   WF-01–WF-13 routing + parallel execution       [NEW]
+  evaluation-framework.md        eval metrics, rubrics, thresholds              [NEW]
+  observability.md               tracing, logging, metrics spec                 [NEW]
+inputs/                          user story source (Word/JIRA/Confluence export)
+src/                             implementation
+tests/                           unit + integration tests
 ```
+
+---
 
 ## Commands
 
