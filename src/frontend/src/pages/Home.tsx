@@ -1,11 +1,17 @@
 import { useState, FormEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { useQuery } from '@tanstack/react-query';
+import { getAirports } from '../api';
+import AirportSelect from '../components/AirportSelect';
 
 type Tab = 'flights' | 'hotels';
 
 export default function Home() {
   const [tab, setTab] = useState<Tab>('flights');
+  const [origin, setOrigin] = useState('New York (JFK)');
+  const [destination, setDestination] = useState('');
   const navigate = useNavigate();
+  const { data: airports = [] } = useQuery({ queryKey: ['airports'], queryFn: getAirports });
 
   const today = new Date().toISOString().split('T')[0];
   const nextWeek = new Date(Date.now() + 7 * 86400000).toISOString().split('T')[0];
@@ -72,27 +78,24 @@ export default function Home() {
         {tab === 'flights' ? (
           <form onSubmit={handleFlightSearch} className="space-y-4">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div>
-                <label className="block text-xs font-medium text-gray-600 mb-1">From</label>
-                <input
-                  name="origin"
-                  type="text"
-                  placeholder="e.g. New York (JFK)"
-                  defaultValue="New York (JFK)"
-                  required
-                  className="w-full border border-gray-300 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
-                />
-              </div>
-              <div>
-                <label className="block text-xs font-medium text-gray-600 mb-1">To</label>
-                <input
-                  name="destination"
-                  type="text"
-                  placeholder="e.g. Los Angeles (LAX)"
-                  required
-                  className="w-full border border-gray-300 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
-                />
-              </div>
+              <AirportSelect
+                label="From"
+                name="origin"
+                placeholder="Select origin"
+                airports={airports}
+                value={origin}
+                onChange={setOrigin}
+                disabledValue={destination}
+              />
+              <AirportSelect
+                label="To"
+                name="destination"
+                placeholder="Select destination"
+                airports={airports}
+                value={destination}
+                onChange={setDestination}
+                disabledValue={origin}
+              />
               <div>
                 <label className="block text-xs font-medium text-gray-600 mb-1">Departure date</label>
                 <input

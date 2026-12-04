@@ -19,6 +19,11 @@ export async function login(email: string, password: string) {
   return data as { token: string; user: { id: string; name: string; email: string; role: string } };
 }
 
+export async function getAirports() {
+  const { data } = await api.get('/flights/airports');
+  return (data as { airports: string[] }).airports;
+}
+
 export async function searchFlights(params: FlightSearchParams) {
   const { data } = await api.get('/flights/search', { params });
   return data as { flights: Flight[]; total?: number; message?: string };

@@ -1,8 +1,13 @@
 import { Router, Request, Response } from 'express';
 import { flights } from '../data/seed';
+import { listAirports } from '../data/airports';
 import { Flight } from '../types';
 
 export const flightsRouter = Router();
+
+flightsRouter.get('/airports', (_req: Request, res: Response): void => {
+  res.json({ airports: listAirports(flights) });
+});
 
 flightsRouter.get('/search', (req: Request, res: Response): void => {
   const { origin, destination, departure_date, passengers } = req.query as Record<string, string>;
