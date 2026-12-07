@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { assertConfig, resolveJwtSecret, readPositiveInt } from '../src/config';
 
 describe('assertConfig (S-1 / NFR-2, DRV-01)', () => {
-  it.each(['production', 'staging', 'prod', ''])('throws when JWT_SECRET is unset and NODE_ENV=%j', (nodeEnv) => {
+  it.each(['production', 'staging', 'prod', 'test', ''])('throws when JWT_SECRET is unset and NODE_ENV=%j', (nodeEnv) => {
     expect(() => assertConfig({ NODE_ENV: nodeEnv })).toThrow(/JWT_SECRET/);
   });
 
@@ -18,8 +18,16 @@ describe('assertConfig (S-1 / NFR-2, DRV-01)', () => {
     expect(() => assertConfig({ NODE_ENV: 'production', JWT_SECRET: 'x' })).not.toThrow();
   });
 
-  it.each(['development', 'test'])('allows the dev default only when NODE_ENV=%s', (nodeEnv) => {
-    expect(() => assertConfig({ NODE_ENV: nodeEnv })).not.toThrow();
+  it('allows the dev default only when NODE_ENV=development', () => {
+    expect(() => assertConfig({ NODE_ENV: 'development' })).not.toThrow();
+  });
+
+  it('N-2 / NFR-2: rejects the dev default under NODE_ENV=test without JWT_SECRET', () => {
+    expect(() => resolveJwtSecret({ NODE_ENV: 'test' })).toThrow(/JWT_SECRET/);
+  });
+
+  it('N-2 / NFR-2: NODE_ENV=test works when JWT_SECRET is set explicitly', () => {
+    expect(resolveJwtSecret({ NODE_ENV: 'test', JWT_SECRET: 'explicit' })).toBe('explicit');
   });
 });
 

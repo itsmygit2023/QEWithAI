@@ -1,17 +1,14 @@
-/** Environments in which a well-known, non-secret JWT key may be used. */
-const DEV_ENVS: readonly string[] = ['development', 'test'];
-
-/** Public development-only signing key. Never used unless NODE_ENV is exactly 'development' or 'test'. */
+/** Public development-only signing key. Never used unless NODE_ENV is exactly 'development'. */
 const DEV_ONLY_JWT_SECRET = 'dev-only-insecure-jwt-key-not-for-deployment';
 
 /**
  * Returns the JWT signing secret from `env`. JWT_SECRET is always required, except when NODE_ENV is
- * exactly 'development' or 'test' (S-1 / NFR-2). Throws otherwise; the message never contains the secret.
+ * exactly 'development' (S-1, N-2 / NFR-2); tests must set JWT_SECRET themselves. Throws otherwise; the message never contains the secret.
  */
 export function resolveJwtSecret(env: NodeJS.ProcessEnv): string {
   if (env.JWT_SECRET) return env.JWT_SECRET;
-  if (env.NODE_ENV !== undefined && DEV_ENVS.includes(env.NODE_ENV)) return DEV_ONLY_JWT_SECRET;
-  throw new Error("JWT_SECRET must be set (a default is only allowed when NODE_ENV is 'development' or 'test')");
+  if (env.NODE_ENV === 'development') return DEV_ONLY_JWT_SECRET;
+  throw new Error("JWT_SECRET must be set (a default is only allowed when NODE_ENV is 'development')");
 }
 
 /** Throws when the environment is unsafe to run in. Call once at startup (fail fast). */

@@ -1,11 +1,8 @@
 import { Router, Request, Response } from 'express';
 import { hotels } from '../data/seed';
 import { countNights, searchHotels, HOTEL_SORTS } from '../services/hotelSearch';
-import { optionalString, MAX_PLACE_LENGTH } from '../utils/validation';
+import { optionalString, optionalIsoDate, MAX_PLACE_LENGTH } from '../utils/validation';
 import { parseBoundedInt, parseEnum, parseList, parsePositiveNumber } from '../utils/params';
-
-// checkin/checkout stay tolerant of bad formats (countNights falls back to 1 night); only type and length are enforced.
-const MAX_DATE_INPUT_LENGTH = 30;
 
 export const hotelsRouter = Router();
 
@@ -16,10 +13,15 @@ hotelsRouter.get('/search', (req: Request, res: Response): void => {
     return;
   }
 
-  const checkin = optionalString(req.query.checkin, MAX_DATE_INPUT_LENGTH);
-  const checkout = optionalString(req.query.checkout, MAX_DATE_INPUT_LENGTH);
+  const checkin = optionalIsoDate(req.query.checkin);
+  const checkout = optionalIsoDate(req.query.checkout);
   if (checkin === null || checkout === null) {
-    res.status(400).json({ error: 'checkin and checkout must be text' });
+    res.status(400).json({ error: 'checkin and checkout must be real dates in YYYY-MM-DD format' });
+    return;
+  }
+  // ISO dates compare correctly as strings.
+  if (checkin && checkout && checkout <= checkin) {
+    res.status(400).json({ error: 'checkout must be after checkin' });
     return;
   }
 

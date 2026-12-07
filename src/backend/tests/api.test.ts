@@ -159,13 +159,42 @@ describe('GET /api/hotels/search', () => {
     expect(res.body.nights).toBe(4);
   });
 
+  it('falls back to 1 night when only one date is given (FR-3)', async () => {
+    const res = await search(`city=${city}&checkin=2027-03-01`);
+    expect(res.status).toBe(200);
+    expect(res.body.nights).toBe(1);
+  });
+
+  // N-3 supersedes the old "falls back to 1 night for invalid dates" behaviour: bad dates are now 400.
+  it.each([
+    'checkin=garbage&checkout=2027-03-01',
+    'checkin=2027-03-01&checkout=2027-02-30',
+    'checkin=03/01/2027&checkout=2027-03-05',
+  ])('N-3 / FR-3: returns 400 for a non-YYYY-MM-DD or impossible date (%s)', async (q) => {
+    const res = await search(`city=${city}&${q}`);
+    expect(res.status).toBe(400);
+    expect(res.body.error).toMatch(/YYYY-MM-DD/);
+  });
+
   it.each([
     'checkin=2027-03-05&checkout=2027-03-01',
-    'checkin=garbage&checkout=2027-03-01',
-    'checkin=2027-03-01',
-  ])('falls back to 1 night for invalid or partial dates (%s)', async (q) => {
+    'checkin=2027-03-05&checkout=2027-03-05',
+  ])('N-3 / FR-3: returns 400 when checkout is not after checkin (%s)', async (q) => {
     const res = await search(`city=${city}&${q}`);
+    expect(res.status).toBe(400);
+    expect(res.body.error).toMatch(/checkout must be after checkin/);
+  });
+
+  it('N-3 / FR-3: empty date values are treated as missing', async () => {
+    const res = await search(`city=${city}&checkin=&checkout=`);
+    expect(res.status).toBe(200);
     expect(res.body.nights).toBe(1);
+  });
+
+  it('N-3 / FR-3: empty city with valid dates still returns 200 with guidance', async () => {
+    const res = await search('city=&checkin=2027-03-01&checkout=2027-03-03');
+    expect(res.status).toBe(200);
+    expect(res.body.message).toMatch(/city/i);
   });
 
   it('returns an empty list with a message for unknown cities', async () => {
