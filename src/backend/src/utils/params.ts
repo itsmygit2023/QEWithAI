@@ -1,14 +1,15 @@
 /**
  * Parses an optional query-string integer. Returns `fallback` when the value is
- * missing, or `null` when it is not a number or falls outside [min, max].
+ * missing, or `null` when it is not a string number or falls outside [min, max].
  */
 export function parseBoundedInt(
-  raw: string | undefined,
+  raw: unknown,
   fallback: number,
   min: number,
   max: number
 ): number | null {
-  const value = parseInt(raw || String(fallback), 10);
+  if (raw === undefined || raw === '') return fallback;
+  const value = typeof raw === 'string' ? parseInt(raw, 10) : NaN;
   return Number.isNaN(value) || value < min || value > max ? null : value;
 }
 

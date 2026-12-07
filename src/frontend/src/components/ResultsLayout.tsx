@@ -31,7 +31,7 @@ export default function ResultsLayout({ title, subtitle, state, messages, contro
       ) : state === 'loading' ? (
         <LoadingSpinner label={messages.loading} />
       ) : state === 'error' ? (
-        <p className="text-red-600">{ERROR_MESSAGE}</p>
+        <p role="alert" className="text-red-600">{ERROR_MESSAGE}</p>
       ) : (
         <p className="text-gray-600">{messages[state]}</p>
       )}

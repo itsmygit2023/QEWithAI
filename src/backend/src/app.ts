@@ -3,6 +3,7 @@ import cors from 'cors';
 import { authRouter } from './routes/auth';
 import { flightsRouter } from './routes/flights';
 import { hotelsRouter } from './routes/hotels';
+import { errorHandler } from './middleware/errorHandler';
 
 export const app = express();
 
@@ -20,3 +21,5 @@ app.get('/api/health', (_req, res) => {
 app.use((_req, res) => {
   res.status(404).json({ error: 'Not Found' });
 });
+
+app.use(errorHandler);

@@ -1,8 +1,8 @@
-import { assertProductionConfig } from './config';
+import { assertConfig } from './config';
 import { app } from './app';
 
 try {
-  assertProductionConfig(process.env);
+  assertConfig(process.env);
 } catch (err) {
   console.error((err as Error).message);
   process.exit(1);

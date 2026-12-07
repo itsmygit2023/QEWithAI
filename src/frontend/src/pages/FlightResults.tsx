@@ -1,10 +1,9 @@
-import { useSearchParams } from 'react-router-dom';
-import { useQuery } from '@tanstack/react-query';
 import { searchFlights } from '../api';
 import FlightCard from '../components/FlightCard';
 import SortFilter, { Control } from '../components/SortFilter';
 import { useParamSetter } from '../components/useParamSetter';
-import ResultsLayout, { ResultsState } from '../components/ResultsLayout';
+import { useCountParam, useResultsQuery, useUrlParams } from '../components/useResultsQuery';
+import ResultsLayout from '../components/ResultsLayout';
 
 const CONTROLS = (sort: string, stops: string, minPrice: string, maxPrice: string): Control[] => [
   {
@@ -28,30 +27,19 @@ const CONTROLS = (sort: string, stops: string, minPrice: string, maxPrice: strin
 ];
 
 export default function FlightResults() {
-  const [params] = useSearchParams();
-  const origin = params.get('origin') ?? '';
-  const destination = params.get('destination') ?? '';
-  const departure_date = params.get('departure_date') ?? '';
-  const passengers = parseInt(params.get('passengers') ?? '1', 10) || 1;
   const setParam = useParamSetter();
-  const sort = params.get('sort') ?? 'price_asc';
-  const stops = params.get('stops') ?? 'any';
-  const min_price = params.get('min_price') ?? '';
-  const max_price = params.get('max_price') ?? '';
-  const canSearch = Boolean(origin && destination);
-
-  const { data, isLoading, error } = useQuery({
-    queryKey: ['flights', origin, destination, departure_date, passengers, sort, stops, min_price, max_price],
-    queryFn: () => searchFlights({ origin, destination, departure_date, passengers, sort, stops, min_price, max_price }),
-    enabled: canSearch,
+  const { origin, destination, departure_date, sort, stops, min_price, max_price } = useUrlParams({
+    origin: '', destination: '', departure_date: '', sort: 'price_asc', stops: 'any', min_price: '', max_price: '',
   });
+  const passengers = useCountParam('passengers');
 
-  const flights = data?.flights ?? [];
-  const state: ResultsState = !canSearch ? 'prompt'
-    : isLoading ? 'loading'
-    : error ? 'error'
-    : flights.length === 0 ? 'empty'
-    : 'ready';
+  const { data, items: flights, state } = useResultsQuery(
+    'flights',
+    { origin, destination, departure_date, passengers, sort, stops, min_price, max_price },
+    searchFlights,
+    Boolean(origin && destination),
+    (result) => result.flights
+  );
 
   return (
     <ResultsLayout

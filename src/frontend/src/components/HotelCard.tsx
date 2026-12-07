@@ -24,7 +24,7 @@ export default function HotelCard({ hotel, nights, guests }: Props) {
         <div className="flex-1 min-w-0">
           <div className="flex items-start justify-between gap-2">
             <div>
-              <h3 className="font-bold text-gray-900 text-base">{hotel.name}</h3>
+              <h2 className="font-bold text-gray-900 text-base">{hotel.name}</h2>
               <div className="flex items-center gap-2 mt-0.5">
                 <Stars count={hotel.star_rating} />
                 <span className="text-xs text-gray-500">{hotel.city}</span>

@@ -1,14 +1,29 @@
 import { Router, Request, Response } from 'express';
 import { hotels } from '../data/seed';
 import { countNights, searchHotels, HOTEL_SORTS } from '../services/hotelSearch';
+import { optionalString, MAX_PLACE_LENGTH } from '../utils/validation';
 import { parseBoundedInt, parseEnum, parseList, parsePositiveNumber } from '../utils/params';
+
+// checkin/checkout stay tolerant of bad formats (countNights falls back to 1 night); only type and length are enforced.
+const MAX_DATE_INPUT_LENGTH = 30;
 
 export const hotelsRouter = Router();
 
 hotelsRouter.get('/search', (req: Request, res: Response): void => {
-  const { city, checkin, checkout, guests } = req.query as Record<string, string>;
+  const city = optionalString(req.query.city, MAX_PLACE_LENGTH);
+  if (city === null) {
+    res.status(400).json({ error: `city must be text of at most ${MAX_PLACE_LENGTH} characters` });
+    return;
+  }
 
-  if (parseBoundedInt(guests, 1, 1, 10) === null) {
+  const checkin = optionalString(req.query.checkin, MAX_DATE_INPUT_LENGTH);
+  const checkout = optionalString(req.query.checkout, MAX_DATE_INPUT_LENGTH);
+  if (checkin === null || checkout === null) {
+    res.status(400).json({ error: 'checkin and checkout must be text' });
+    return;
+  }
+
+  if (parseBoundedInt(req.query.guests, 1, 1, 10) === null) {
     res.status(400).json({ error: 'guests must be between 1 and 10' });
     return;
   }
@@ -33,12 +48,13 @@ hotelsRouter.get('/search', (req: Request, res: Response): void => {
 
   const nights = countNights(checkin, checkout);
 
-  if (!city?.trim()) {
+  const trimmedCity = city?.trim();
+  if (!trimmedCity) {
     res.json({ hotels: [], nights, message: 'Enter a city to search for hotels.' });
     return;
   }
 
-  const results = searchHotels(hotels, city.trim(), {
+  const results = searchHotels(hotels, trimmedCity, {
     sort,
     maxPrice,
     freeCancellation: freeCancellation === 'true',
@@ -49,7 +65,7 @@ hotelsRouter.get('/search', (req: Request, res: Response): void => {
     res.json({
       hotels: [],
       nights,
-      message: `No hotels found in "${city}". Try a different city name.`,
+      message: `No hotels found in "${trimmedCity}". Try a different city name.`,
     });
     return;
   }

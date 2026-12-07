@@ -2,6 +2,7 @@ import { Router, Request, Response } from 'express';
 import { flights } from '../data/seed';
 import { listAirports } from '../data/airports';
 import { searchFlights, FLIGHT_SORTS, STOPS_FILTERS } from '../services/flightSearch';
+import { optionalIsoDate, optionalString, MAX_PLACE_LENGTH } from '../utils/validation';
 import { parseBoundedInt, parseEnum, parsePositiveNumber } from '../utils/params';
 
 export const flightsRouter = Router();
@@ -11,14 +12,25 @@ flightsRouter.get('/airports', (_req: Request, res: Response): void => {
 });
 
 flightsRouter.get('/search', (req: Request, res: Response): void => {
-  const { origin, destination, departure_date, passengers } = req.query as Record<string, string>;
+  const origin = optionalString(req.query.origin, MAX_PLACE_LENGTH);
+  const destination = optionalString(req.query.destination, MAX_PLACE_LENGTH);
+  if (origin === null || destination === null) {
+    res.status(400).json({ error: `origin and destination must be text of at most ${MAX_PLACE_LENGTH} characters` });
+    return;
+  }
+
+  const departureDate = optionalIsoDate(req.query.departure_date);
+  if (departureDate === null) {
+    res.status(400).json({ error: 'departure_date must be a valid date in YYYY-MM-DD format' });
+    return;
+  }
 
   if (!origin || !destination) {
     res.status(400).json({ error: 'origin and destination are required' });
     return;
   }
 
-  const passengerCount = parseBoundedInt(passengers, 1, 1, 9);
+  const passengerCount = parseBoundedInt(req.query.passengers, 1, 1, 9);
   if (passengerCount === null) {
     res.status(400).json({ error: 'passengers must be between 1 and 9' });
     return;
@@ -57,7 +69,7 @@ flightsRouter.get('/search', (req: Request, res: Response): void => {
     maxPrice,
     origin,
     destination,
-    departureDate: departure_date,
+    departureDate,
     passengers: passengerCount,
     sort,
     stops,

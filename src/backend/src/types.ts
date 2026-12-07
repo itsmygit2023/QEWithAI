@@ -34,14 +34,6 @@ export interface Hotel {
   reviews_count: number;
 }
 
-export interface SearchQuery {
-  id: string;
-  user_id?: string;
-  type: 'flight' | 'hotel';
-  params_json: string;
-  created_at: string;
-}
-
 export interface JwtPayload {
   userId: string;
   email: string;
