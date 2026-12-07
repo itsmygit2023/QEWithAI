@@ -1,8 +1,8 @@
 import { Router, Request, Response } from 'express';
 import { flights } from '../data/seed';
 import { listAirports } from '../data/airports';
-import { searchFlights } from '../services/flightSearch';
-import { parseBoundedInt } from '../utils/params';
+import { searchFlights, FLIGHT_SORTS, STOPS_FILTERS } from '../services/flightSearch';
+import { parseBoundedInt, parseEnum, parsePositiveNumber } from '../utils/params';
 
 export const flightsRouter = Router();
 
@@ -24,11 +24,43 @@ flightsRouter.get('/search', (req: Request, res: Response): void => {
     return;
   }
 
+  const sort = parseEnum(req.query.sort, FLIGHT_SORTS, 'price_asc');
+  if (sort === null) {
+    res.status(400).json({ error: `sort must be one of: ${FLIGHT_SORTS.join(', ')}` });
+    return;
+  }
+
+  const stops = parseEnum(req.query.stops, STOPS_FILTERS, 'any');
+  if (stops === null) {
+    res.status(400).json({ error: `stops must be one of: ${STOPS_FILTERS.join(', ')}` });
+    return;
+  }
+
+  const maxPrice = parsePositiveNumber(req.query.max_price);
+  if (maxPrice === null) {
+    res.status(400).json({ error: 'max_price must be a positive number' });
+    return;
+  }
+
+  const minPrice = parsePositiveNumber(req.query.min_price);
+  if (minPrice === null) {
+    res.status(400).json({ error: 'min_price must be a positive number' });
+    return;
+  }
+  if (minPrice !== undefined && maxPrice !== undefined && minPrice > maxPrice) {
+    res.status(400).json({ error: 'min_price must not be greater than max_price' });
+    return;
+  }
+
   const results = searchFlights(flights, {
+    minPrice,
+    maxPrice,
     origin,
     destination,
     departureDate: departure_date,
     passengers: passengerCount,
+    sort,
+    stops,
   });
 
   if (results.length === 0) {

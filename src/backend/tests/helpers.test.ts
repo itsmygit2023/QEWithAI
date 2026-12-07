@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { parseBoundedInt } from '../src/utils/params';
+import { parseBoundedInt, parseEnum, parseList, parsePositiveNumber } from '../src/utils/params';
 import { countNights } from '../src/services/hotelSearch';
 
 describe('parseBoundedInt', () => {
@@ -29,5 +29,32 @@ describe('countNights', () => {
     expect(countNights('nope', '2027-03-05')).toBe(1);
     expect(countNights('2027-03-05', '2027-03-05')).toBe(1);
     expect(countNights('2027-03-05', '2027-03-01')).toBe(1);
+  });
+});
+
+describe('parseEnum (FR-5)', () => {
+  it('uses the fallback when missing or empty, accepts allowed, rejects others', () => {
+    expect(parseEnum(undefined, ['a', 'b'] as const, 'a')).toBe('a');
+    expect(parseEnum('', ['a', 'b'] as const, 'a')).toBe('a');
+    expect(parseEnum('b', ['a', 'b'] as const, 'a')).toBe('b');
+    expect(parseEnum('c', ['a', 'b'] as const, 'a')).toBeNull();
+    expect(parseEnum(['a'], ['a', 'b'] as const, 'a')).toBeNull();
+  });
+});
+
+describe('parsePositiveNumber (FR-5)', () => {
+  it('returns undefined when missing, number when valid, null otherwise', () => {
+    expect(parsePositiveNumber(undefined)).toBeUndefined();
+    expect(parsePositiveNumber('99.5')).toBe(99.5);
+    for (const bad of ['0', '-1', 'abc', 'Infinity']) expect(parsePositiveNumber(bad)).toBeNull();
+  });
+});
+
+describe('parseList (FR-5 / QWAC-7)', () => {
+  it('splits, trims and drops empties; empty for missing or non-string', () => {
+    expect(parseList('WiFi, Pool,,')).toEqual(['WiFi', 'Pool']);
+    expect(parseList('')).toEqual([]);
+    expect(parseList(undefined)).toEqual([]);
+    expect(parseList(['a'])).toEqual([]);
   });
 });

@@ -42,6 +42,10 @@ export interface FlightSearchParams {
   destination: string;
   departure_date: string;
   passengers: number;
+  sort?: string;
+  stops?: string;
+  min_price?: string;
+  max_price?: string;
 }
 
 export interface HotelSearchParams {
@@ -49,4 +53,9 @@ export interface HotelSearchParams {
   checkin: string;
   checkout: string;
   guests: number;
+  sort?: string;
+  max_price?: string;
+  free_cancellation?: string;
+  /** Comma-separated amenity names; hotel must have all. */
+  amenities?: string;
 }

@@ -3,6 +3,7 @@ import { describe, it, expect } from 'vitest';
 import request from 'supertest';
 import { app } from '../src/app';
 import { flights, hotels } from '../src/data/seed';
+import { Flight, Hotel } from '../src/types';
 
 describe('app', () => {
   it('GET /api/health reports ok', async () => {
@@ -130,10 +131,11 @@ describe('GET /api/hotels/search', () => {
   const search = (q: string) => request(app).get(`/api/hotels/search?${q}`);
   const city = hotels[0].city;
 
-  it('requires a city', async () => {
-    const res = await search('');
-    expect(res.status).toBe(400);
-    expect(res.body.error).toBe('city is required');
+  it.each(['', 'city=', 'city=%20%20'])('returns 200, empty list and guidance for an empty city "%s" (FR-3)', async (q) => {
+    const res = await search(q);
+    expect(res.status).toBe(200);
+    expect(res.body.hotels).toEqual([]);
+    expect(res.body.message).toContain('Enter a city');
   });
 
   it.each(['0', '11', 'abc'])('rejects guests=%s', async (g) => {
@@ -172,5 +174,189 @@ describe('GET /api/hotels/search', () => {
     expect(res.body.hotels).toEqual([]);
     expect(res.body.nights).toBe(2);
     expect(res.body.message).toContain('Atlantis');
+  });
+});
+
+describe('flight sort and filter (FR-5 / QWAC-6)', () => {
+  const route = 'origin=JFK&destination=LAX';
+  const get = (q: string) => request(app).get(`/api/flights/search?${route}&${q}`);
+  const col = (body: { flights: Flight[] }, k: keyof Flight) => body.flights.map((f) => f[k] as number);
+
+  it('sorts by price descending', async () => {
+    const p = col((await get('sort=price_desc')).body, 'price');
+    expect(p.length).toBeGreaterThan(1);
+    expect(p).toEqual([...p].sort((a, b) => b - a));
+  });
+
+  it('sorts by duration ascending', async () => {
+    const d = col((await get('sort=duration')).body, 'duration_minutes');
+    expect(d).toEqual([...d].sort((a, b) => a - b));
+  });
+
+  it('defaults to price ascending', async () => {
+    const p = col((await get('')).body, 'price');
+    expect(p).toEqual([...p].sort((a, b) => a - b));
+  });
+
+  it.each([['direct', 0], ['1', 1]])('filters stops=%s', async (stops, n) => {
+    const res = await get(`stops=${stops}`);
+    expect(res.status).toBe(200);
+    for (const f of res.body.flights) expect(f.stops).toBe(n);
+  });
+
+  it('stops=any keeps all flights', async () => {
+    expect((await get('stops=any')).body.total).toBe((await get('')).body.total);
+  });
+
+  it('returns an empty list with a message when filters match nothing', async () => {
+    const hasOneStop = (f: Flight) =>
+      flights.some((g) => g.origin === f.origin && g.destination === f.destination && g.stops === 1);
+    const direct = flights.find((f) => !hasOneStop(f))!;
+    expect(direct).toBeDefined();
+    const q = `origin=${encodeURIComponent(direct.origin)}&destination=${encodeURIComponent(direct.destination)}&stops=1`;
+    const res = await request(app).get(`/api/flights/search?${q}`);
+    expect(res.status).toBe(200);
+    expect(res.body.flights).toEqual([]);
+    expect(res.body.message).toBeTruthy();
+  });
+
+  it.each(['sort=bogus', 'stops=2', 'stops=bogus'])('rejects invalid %s with 400', async (q) => {
+    const res = await get(q);
+    expect(res.status).toBe(400);
+    expect(res.body.error).toMatch(/must be one of/);
+  });
+
+  it('filters by max_price (inclusive)', async () => {
+    const all = col((await get('')).body, 'price');
+    const limit = [...all].sort((a, b) => a - b)[0];
+    const res = await get(`max_price=${limit}`);
+    expect(res.status).toBe(200);
+    expect(res.body.flights.length).toBeGreaterThan(0);
+    for (const f of res.body.flights) expect(f.price).toBeLessThanOrEqual(limit);
+  });
+
+  it('returns an empty list with a message when max_price excludes everything', async () => {
+    const res = await get('max_price=1');
+    expect(res.status).toBe(200);
+    expect(res.body.flights).toEqual([]);
+    expect(res.body.message).toBeTruthy();
+  });
+
+  it.each(['max_price=abc', 'max_price=0', 'max_price=-5'])('rejects invalid %s with 400', async (q) => {
+    const res = await get(q);
+    expect(res.status).toBe(400);
+    expect(res.body.error).toMatch(/max_price/);
+  });
+
+  const sortedPrices = async () => col((await get('')).body, 'price').sort((a: number, b: number) => a - b);
+
+  it('filters by min_price (inclusive) - FR-5 / QWAC-6', async () => {
+    const prices = await sortedPrices();
+    const limit = prices[prices.length - 1];
+    const res = await get(`min_price=${limit}`);
+    expect(res.status).toBe(200);
+    expect(res.body.flights.length).toBeGreaterThan(0);
+    for (const f of res.body.flights) expect(f.price).toBeGreaterThanOrEqual(limit);
+  });
+
+  it('filters by min_price and max_price range - FR-5 / QWAC-6', async () => {
+    const prices = await sortedPrices();
+    const [lo, hi] = [prices[0], prices[prices.length - 1]];
+    const res = await get(`min_price=${lo}&max_price=${hi}`);
+    expect(res.status).toBe(200);
+    expect(res.body.total).toBe(prices.length);
+    for (const f of res.body.flights) {
+      expect(f.price).toBeGreaterThanOrEqual(lo);
+      expect(f.price).toBeLessThanOrEqual(hi);
+    }
+  });
+
+  it('returns an empty list with a message when min_price excludes everything - FR-5 / QWAC-6', async () => {
+    const res = await get('min_price=99999999');
+    expect(res.status).toBe(200);
+    expect(res.body.flights).toEqual([]);
+    expect(res.body.message).toBeTruthy();
+  });
+
+  it('rejects min_price greater than max_price with 400 - FR-5 / QWAC-6', async () => {
+    const res = await get('min_price=500&max_price=100');
+    expect(res.status).toBe(400);
+    expect(res.body.error).toMatch(/min_price.*max_price/);
+  });
+
+  it.each(['min_price=abc', 'min_price=0', 'min_price=-5'])('rejects invalid %s with 400 - FR-5 / QWAC-6', async (q) => {
+    const res = await get(q);
+    expect(res.status).toBe(400);
+    expect(res.body.error).toMatch(/min_price/);
+  });
+});
+
+describe('hotel sort and filter (FR-5 / QWAC-7)', () => {
+  const get = (q: string) => request(app).get(`/api/hotels/search?${q}`);
+  const city = hotels[0].city;
+
+  it('sorts by star rating, highest first', async () => {
+    const s = (await get(`city=${city}&sort=stars`)).body.hotels.map((h: Hotel) => h.star_rating);
+    expect(s).toEqual([...s].sort((a, b) => b - a));
+  });
+
+  it('filters by max_price (inclusive)', async () => {
+    const limit = hotels.filter((h) => h.city === city)[0].price_per_night;
+    const res = await get(`city=${city}&max_price=${limit}`);
+    expect(res.body.hotels.length).toBeGreaterThan(0);
+    for (const h of res.body.hotels) expect(h.price_per_night).toBeLessThanOrEqual(limit);
+  });
+
+  it('filters by free cancellation', async () => {
+    const res = await get('city=a&free_cancellation=true');
+    expect(res.body.hotels.length).toBeGreaterThan(0);
+    for (const h of res.body.hotels) expect(h.free_cancellation).toBe(true);
+  });
+
+  it('returns an empty list with a message when max_price excludes everything', async () => {
+    const res = await get(`city=${city}&max_price=1`);
+    expect(res.status).toBe(200);
+    expect(res.body.hotels).toEqual([]);
+    expect(res.body.message).toBeTruthy();
+  });
+
+  it.each(['sort=bogus', 'max_price=abc', 'max_price=0', 'max_price=-5', 'free_cancellation=yes'])(
+    'rejects invalid %s with 400',
+    async (q) => {
+      const res = await get(`city=${city}&${q}`);
+      expect(res.status).toBe(400);
+      expect(res.body.error).toBeTruthy();
+    }
+  );
+
+  it('validates filters even when the city is empty', async () => {
+    expect((await get('sort=bogus')).status).toBe(400);
+  });
+
+  it('amenities filter requires ALL amenities, case-insensitively', async () => {
+    const res = await get('city=a&amenities=wifi,%20POOL');
+    expect(res.status).toBe(200);
+    expect(res.body.hotels.length).toBeGreaterThan(0);
+    for (const h of res.body.hotels) {
+      const have = h.amenities.map((a: string) => a.toLowerCase());
+      expect(have).toContain('wifi');
+      expect(have).toContain('pool');
+    }
+    const expected = hotels.filter(
+      (h) => h.city.toLowerCase().includes('a') &&
+        ['wifi', 'pool'].every((w) => h.amenities.some((a) => a.toLowerCase() === w))
+    ).length;
+    expect(res.body.total).toBe(expected);
+  });
+
+  it('unknown amenity yields an empty result with a message, not a 400', async () => {
+    const res = await get('city=a&amenities=Helipad');
+    expect(res.status).toBe(200);
+    expect(res.body.hotels).toEqual([]);
+    expect(res.body.message).toBeTruthy();
+  });
+
+  it('ignores an empty amenities param', async () => {
+    expect((await get('city=a&amenities=')).body.total).toBe((await get('city=a')).body.total);
   });
 });
