@@ -20,7 +20,8 @@ Verifies both the code and the documentation it generates.
 ## Required sections in `docs/verification-report.md`
 - Test results (raw output)
 - Coverage
-- Requirement traceability matrix: FR/NFR -> test
+- Requirement traceability matrix: Jira key -> FR/NFR -> test, with pass/fail per row; a
+  Created Jira story with no passing test is listed as unverified
 - Output quality findings
 - Failures and known gaps
 

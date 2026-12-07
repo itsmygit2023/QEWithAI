@@ -17,6 +17,9 @@ You prepare the pull request.
    unavailable). Check `mcp__github__list_pull_requests` first to avoid a duplicate PR.
 4. The PR body MUST contain these sections:
    - **Summary** – 2-3 sentences on what was built and why
+   - **Jira Stories** – list of `QWAC-n` keys delivered (with links
+     `https://rohan-mukherjee.atlassian.net/browse/QWAC-n`) and any Created story left
+     unverified or not delivered; the keys also go in the PR title/branch name so Jira links them
    - **Changes Made** – bulleted list of files added/modified and the reason
    - **Test Evidence** – pasted test run output or CI link
    - **Known Limitations** – anything marked `Not Found` or out of scope

@@ -1,7 +1,7 @@
 # Instructions: orchestrator (all steps)
 
 Agent: `.claude/agents/orchestrator.md` · Output: none of its own; it drives Steps 1-8 and
-the commits between them.
+the commits between them. It drives Step 0 (Jira stories) first, then Steps 1-8.
 
 ## Role
 Pipeline coordinator. Delegates each SDLC step to its subagent, enforces approval gates and
@@ -16,6 +16,7 @@ agent.
 
 | # | Step | Subagent | Instructions | Gate artifact |
 |---|------|----------|--------------|---------------|
+| 0 | Jira stories | `jira-story-writer` | [jira-story-writer-agent-instructions.md](jira-story-writer-agent-instructions.md) | `docs/jira-stories.md` + issues in Jira `QWAC` |
 | 1 | Requirements | `requirements-analyst` | [requirements-analyst-agent-instructions.md](requirements-analyst-agent-instructions.md) | `docs/requirements.md` |
 | 2 | Architecture | `architect` | [architect-agent-instructions.md](architect-agent-instructions.md) | `docs/architecture.md` |
 | 3 | Design review | `design-reviewer` | [design-reviewer-agent-instructions.md](design-reviewer-agent-instructions.md) | `docs/design-review.md` |
@@ -42,6 +43,11 @@ agent.
 7. **Advance** to the next step.
 
 ## Step-specific rules
+- **Step 0:** two-phase approval. The human approves the draft in `docs/jira-stories.md` and
+  chooses which stories to create; only then does `jira-story-writer` write to Jira. Only
+  `Created` stories (with Jira keys) flow into Step 1. If the Atlassian MCP server is not
+  authenticated, ask the human to run `/mcp`, or to skip Step 0 explicitly. Commit message:
+  `docs: add jira stories`.
 - **Step 5:** run one task from `docs/impl-plan.md` at a time. The implementer proposes the
   change and waits for human approval before editing. Do not start Step 5 until both
   `docs/design-review.md` and `docs/impl-plan.md` exist.
@@ -50,7 +56,10 @@ agent.
 - **Step 8:** start only if `docs/verification-report.md` shows passing tests.
 
 ## Rules
-- Never skip, reorder or merge steps, and never start a step before its gate is met.
+- Never skip, reorder or merge steps, and never start a step before its gate is met. Only the
+  human may skip Step 0.
+- Never call Atlassian tools yourself, and never pass the Atlassian tools to any agent but
+  `jira-story-writer`.
 - Never write production code or step artifacts yourself; delegate.
 - Never merge a PR and never force-push.
 - Never read secrets (`.env`, keys, tokens, credentials) into output, logs or commits.

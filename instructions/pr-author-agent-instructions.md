@@ -19,6 +19,10 @@ Prepares the pull request. Never merges.
 
 ## PR body (all sections required)
 - **Summary**: 2-3 sentences on what was built and why
+- **Jira Stories**: `QWAC-n` keys delivered, linked as
+  `https://rohan-mukherjee.atlassian.net/browse/QWAC-n`, plus any Created story unverified or
+  not delivered. Put the keys in the PR title/branch name so Jira links the PR. Read-only:
+  the PR author never updates or transitions Jira issues.
 - **Changes Made**: bulleted list of files added/modified and the reason
 - **Test Evidence**: pasted test run output or a CI link
 - **Known Limitations**: anything marked `Not Found` or out of scope

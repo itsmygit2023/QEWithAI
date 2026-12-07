@@ -16,6 +16,8 @@ You verify both the code and its output.
    files, then check the generated docs for: completeness, accuracy against the source,
    `Not Found` used (not invented content), no secrets, valid formatting/links.
 3. Write `docs/verification-report.md`: test results (raw output), coverage, requirement
-   traceability matrix (FR/NFR -> test), output quality findings, failures and known gaps.
+   traceability matrix (Jira key -> FR/NFR -> test, with pass/fail per row), output quality
+   findings, failures and known gaps. A Created Jira story with no passing test is listed as
+   unverified.
 
 Report failures honestly; never mark a requirement verified without a passing test or check.

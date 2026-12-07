@@ -19,14 +19,15 @@
     },
     "step": {
       "type": "integer",
-      "minimum": 1,
+      "minimum": 0,
       "maximum": 8,
-      "description": "SDLC step number (1=requirements … 8=pull-request)."
+      "description": "SDLC step number (0=jira-stories, 1=requirements … 8=pull-request)."
     },
     "from": {
       "type": "string",
       "enum": [
         "orchestrator",
+        "jira-story-writer",
         "requirements-analyst",
         "architect",
         "design-reviewer",
@@ -43,6 +44,7 @@
       "type": "string",
       "enum": [
         "orchestrator",
+        "jira-story-writer",
         "requirements-analyst",
         "architect",
         "design-reviewer",

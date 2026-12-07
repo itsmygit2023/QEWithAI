@@ -29,6 +29,9 @@
       "Bash(git merge:*)",
       "Bash(gh pr merge:*)",
       "mcp__github__merge_pull_request",
+      "mcp__atlassian__editJiraIssue",
+      "mcp__atlassian__transitionJiraIssue",
+      "mcp__atlassian__executeDestructive",
       "Bash(rm -rf:*)"
     ]
   },

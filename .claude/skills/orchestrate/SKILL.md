@@ -1,13 +1,13 @@
 ---
 name: orchestrate
-description: Run the full 8-step SDLC pipeline with orchestration routing — sequential steps, parallel implementation tasks, eval gates, approval gates, retries, and circuit breaker. Resumes from the current step automatically.
+description: Run the full SDLC pipeline (Step 0 Jira stories + Steps 1-8) with orchestration routing — sequential steps, parallel implementation tasks, eval gates, approval gates, retries, and circuit breaker. Resumes from the current step automatically.
 disable-model-invocation: true
 argument-hint: "[--from <step-number>] [--trace-id <id>]"
 ---
 
 # Full Pipeline Orchestration
 
-This skill drives the complete 8-step SDLC pipeline for the **Travel Booking Platform**
+This skill drives the complete SDLC pipeline (Step 0 Jira stories, then Steps 1-8) for the **Travel Booking Platform**
 (reference: `docs/travel-booking-prd.pdf`). It wraps the `orchestrator` subagent and adds
 routing, evaluation gates, and observability initialisation.
 
@@ -20,7 +20,9 @@ routing, evaluation gates, and observability initialisation.
 3. **Verify no open circuit breaker:** Check `docs/traces/pipeline.log` for a recent
    `CIRCUIT_OPEN` event without a matching `CIRCUIT_CLOSED`. If found, halt and ask the
    human to run `/reset-pipeline`.
-4. **Read signals backlog:** Scan `docs/traces/pipeline.log` for unhandled SIGNAL lines
+4. **Check Jira access (Step 0 only):** if Step 0 will run, confirm the Atlassian MCP server is
+   connected (`/mcp`). If not, ask the human to authenticate, or to skip Step 0 explicitly.
+5. **Read signals backlog:** Scan `docs/traces/pipeline.log` for unhandled SIGNAL lines
    from the previous session. Surface any pending `EVAL_BELOW_THRESHOLD` or `STEP_FAILED`
    before proceeding.
 
@@ -28,6 +30,7 @@ routing, evaluation gates, and observability initialisation.
 
 | Step | Execution | Subagent | Gate artifact | Eval required |
 |------|-----------|----------|---------------|--------------|
+| 0 | Sequential | `jira-story-writer` | `docs/jira-stories.md` + Jira issues in `QWAC` | Yes (WF-01) |
 | 1 | Sequential | `requirements-analyst` | `docs/requirements.md` | Yes (WF-01) |
 | 2 | Sequential | `architect` | `docs/architecture.md` | Yes |
 | 3 | Sequential | `design-reviewer` | `docs/design-review.md` | Yes |
@@ -39,7 +42,9 @@ routing, evaluation gates, and observability initialisation.
 
 ## Per-Step Procedure
 
-For **each sequential step** (1–4, 6–8):
+For **each sequential step** (0–4, 6–8). Step 0 has a two-phase approval: the draft is approved
+before any Jira write, then the created keys are shown. Step 0 is skippable only by explicit
+human choice.
 
 ```
 1. Confirm gate: previous artifact exists and has human approval.
@@ -81,7 +86,8 @@ The orchestrator passes **only** what each agent needs (R-09):
 
 | Step | Input slice |
 |------|------------|
-| 1 | `inputs/travel-booking-prd.pdf` path + user answers |
+| 0 | PRD path in `inputs/` (or `docs/requirements.md` if it exists) |
+| 1 | `docs/jira-stories.md` (Created stories) + PRD path in `inputs/` + user answers |
 | 2 | `docs/requirements.md` |
 | 3 | `docs/requirements.md` + `docs/architecture.md` |
 | 4 | `docs/requirements.md` + `docs/architecture.md` + `docs/design-review.md` |

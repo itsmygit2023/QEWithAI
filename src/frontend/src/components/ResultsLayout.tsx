@@ -1,5 +1,6 @@
 import { ReactNode } from 'react';
 import { Link } from 'react-router-dom';
+import LoadingSpinner from './LoadingSpinner';
 
 export type ResultsState = 'prompt' | 'loading' | 'error' | 'empty' | 'ready';
 
@@ -23,6 +24,8 @@ export default function ResultsLayout({ title, subtitle, state, messages, childr
 
       {state === 'ready' ? (
         <div className="space-y-4">{children}</div>
+      ) : state === 'loading' ? (
+        <LoadingSpinner label={messages.loading} />
       ) : state === 'error' ? (
         <p className="text-red-600">{ERROR_MESSAGE}</p>
       ) : (

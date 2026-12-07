@@ -15,6 +15,7 @@ Each agent receives only the context it needs. The orchestrator trims input befo
 | Agent | Max input tokens | Max output tokens | Notes |
 |-------|-----------------|------------------|-------|
 | `orchestrator` | 4 000 | 1 000 | Passes minimal context slices to subagents |
+| `jira-story-writer` | 8 000 | 4 000 | PRD path or requirements.md only; Jira responses trimmed to keys + summaries |
 | `requirements-analyst` | 8 000 | 4 000 | Full user story + prior answers only |
 | `architect` | 10 000 | 6 000 | requirements.md + traceability skeleton |
 | `design-reviewer` | 10 000 | 5 000 | architecture.md + requirements.md |
@@ -59,6 +60,7 @@ Each agent receives only the context it needs. The orchestrator trims input befo
 
 | Agent | Max tool calls per step | Max self-iterations |
 |-------|------------------------|---------------------|
+| `jira-story-writer` | 20 (draft: 5; create: 1 search + 1 create per story) | 2 |
 | `requirements-analyst` | 10 | 3 (per clarification round) |
 | `architect` | 15 | 2 |
 | `design-reviewer` | 12 | 2 |

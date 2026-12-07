@@ -1,5 +1,6 @@
 # Stop hook: informational SDLC progress summary (never blocks).
 $steps = [ordered]@{
+    'jira-stories.md'        = 'Step 0 Jira stories'
     'requirements.md'        = 'Step 1 Requirements'
     'architecture.md'        = 'Step 2 Architecture'
     'design-review.md'       = 'Step 3 Design review'

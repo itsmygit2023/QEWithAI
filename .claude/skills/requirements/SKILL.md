@@ -7,7 +7,10 @@ argument-hint: "[path to user story, default inputs/]"
 
 # Step 1: Requirements
 
-1. Locate the user story: `$ARGUMENTS` or the newest file in `inputs/` (Word, JIRA or Confluence export).
+1. Locate the sources: `docs/jira-stories.md` (Step 0 output; use only `Created` stories and their
+   `QWAC-n` keys) plus the user story in `$ARGUMENTS` or the newest file in `inputs/` (Word,
+   JIRA or Confluence export). If `docs/jira-stories.md` is missing, tell the user to run
+   `/create-stories` first, or continue from `inputs/` only if they confirm.
 2. Delegate to the `requirements-analyst` subagent to extract goals and produce clarifying questions.
 3. Show the questions to the user and WAIT for answers (use AskUserQuestion for choices).
 4. Re-run the analyst with the answers to write `docs/requirements.md`.

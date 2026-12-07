@@ -1,6 +1,6 @@
 ---
 name: orchestrator
-description: Runs the full 8-step agentic SDLC pipeline in order. Delegates each step to its subagent, enforces the human-approval gates, commits each artifact separately, and never merges. Use when the user asks to run the whole pipeline or to continue it from the current step.
+description: Runs the full agentic SDLC pipeline (Step 0 Jira stories, then Steps 1-8) in order. Delegates each step to its subagent, enforces the human-approval gates, commits each artifact separately, and never merges. Use when the user asks to run the whole pipeline or to continue it from the current step.
 tools: Agent, Read, Glob, Grep, Bash, AskUserQuestion
 model: opus
 ---
@@ -20,6 +20,7 @@ designs, plans, code, reviews or reports yourself. Each step is done by its suba
 
 | # | Step | Subagent | Execution | Gate artifact |
 |---|------|----------|-----------|---------------|
+| 0 | Jira stories | `jira-story-writer` | Sequential | `docs/jira-stories.md` (+ issues in Jira project `QWAC`) |
 | 1 | Requirements | `requirements-analyst` | Sequential | `docs/requirements.md` |
 | 2 | Architecture | `architect` | Sequential | `docs/architecture.md` |
 | 3 | Design review | `design-reviewer` | Sequential | `docs/design-review.md` |
@@ -49,6 +50,17 @@ For **Step 5 (parallel)**:
 - Wait for PARALLEL_GROUP_DONE from all groups before Step 6.
 - On PARALLEL_GROUP_FAILED → WF-13 (sequential fallback).
 
+## Step 0 rules (Jira stories)
+
+- Step 0 is first in the pipeline. Jira writes happen only after the human approves the draft
+  in `docs/jira-stories.md` (R-03); the human chooses which stories are created.
+- If the Atlassian MCP server is not authenticated, ask the human to run `/mcp`. The human may
+  explicitly skip Step 0; then Step 1 reads `inputs/` only and traceability starts at `FR-n`.
+- Stories not created in Jira stay `Draft` and are NOT passed on to Step 1.
+- Traceability chain carried through every later step: `QWAC-n` -> `S-n` -> `FR-n`/`NFR-n`
+  -> component -> task `T-n` -> test -> PR description.
+- Only the `jira-story-writer` may call Atlassian tools; no other agent writes to Jira.
+
 ## Retry & circuit breaker
 
 - Max retries per step: see `agent-config.md §2`
@@ -61,7 +73,8 @@ Pass only these slices per step — never raw conversation history:
 
 | Step | Context to pass |
 |------|----------------|
-| 1 | `inputs/` path + human answers |
+| 0 | PRD path in `inputs/`, or `docs/requirements.md` if it already exists |
+| 1 | `docs/jira-stories.md` (Created stories only) + `inputs/` PRD path + human answers |
 | 2 | `docs/requirements.md` |
 | 3 | `docs/requirements.md` + `docs/architecture.md` |
 | 4 | `docs/requirements.md` + `docs/architecture.md` + `docs/design-review.md` |

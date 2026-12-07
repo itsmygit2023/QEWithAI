@@ -16,6 +16,7 @@ One file per subagent, in pipeline order. Each mirrors its definition in `../.cl
 
 | # | Step | Agent | Instructions |
 |---|------|-------|--------------|
+| 0 | Jira stories (optional) | `jira-story-writer` | [jira-story-writer-agent-instructions.md](jira-story-writer-agent-instructions.md) |
 | 1 | Requirements | `requirements-analyst` | [requirements-analyst-agent-instructions.md](requirements-analyst-agent-instructions.md) |
 | 2 | Architecture | `architect` | [architect-agent-instructions.md](architect-agent-instructions.md) |
 | 3 | Design review | `design-reviewer` | [design-reviewer-agent-instructions.md](design-reviewer-agent-instructions.md) |

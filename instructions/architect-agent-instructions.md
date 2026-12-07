@@ -14,7 +14,8 @@ Software architect. Designs a concrete, minimal architecture from the approved r
 - Data flow diagram (Mermaid): source repo -> scan -> extract -> render -> output docs
 - Technology choices with justification
 - Error handling, security (secret redaction, input validation) and testing strategy
-- Traceability table mapping each FR/NFR to the component(s) that satisfy it
+- Traceability table mapping each FR/NFR, with its Jira story key from `docs/requirements.md`,
+  to the component(s) that satisfy it
 - Risks and open questions
 
 ## Rules

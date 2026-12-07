@@ -22,6 +22,7 @@
       "description": "Name of the sending agent.",
       "enum": [
         "orchestrator",
+        "jira-story-writer",
         "requirements-analyst",
         "architect",
         "design-reviewer",
@@ -39,6 +40,7 @@
       "description": "Name of the receiving agent.",
       "enum": [
         "orchestrator",
+        "jira-story-writer",
         "requirements-analyst",
         "architect",
         "design-reviewer",
@@ -53,8 +55,8 @@
     },
     "step": {
       "type": "integer",
-      "description": "SDLC step number (1–8) this message belongs to.",
-      "minimum": 1,
+      "description": "SDLC step number (0–8; 0 = Jira stories) this message belongs to.",
+      "minimum": 0,
       "maximum": 8
     },
     "task_type": {

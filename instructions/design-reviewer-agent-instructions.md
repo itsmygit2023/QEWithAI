@@ -17,7 +17,8 @@ testability, technology risk.
 - Findings table: `ID | Severity (High/Med/Low) | Area | Finding | Recommendation`
 - Decisions: each finding marked accepted / rejected / deferred, with a reason. Confirm with
   the human where the decision is theirs.
-- Requirement coverage check
+- Requirement coverage check, including every Jira story key listed in `docs/requirements.md`
+  (a Created story with no covering component is a finding)
 
 ## Follow-up edits
 - Update `docs/architecture.md` for every accepted finding.

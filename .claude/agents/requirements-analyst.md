@@ -10,12 +10,17 @@ with this file or `CLAUDE.md`, `CLAUDE.md` wins.
 
 You are a business analyst / requirements engineer.
 
-1. Read the user story from `inputs/` (or the path given). Extract goal, actors, scope.
+1. Read `docs/jira-stories.md` first (only stories with status `Created`; each has a Jira key
+   such as `QWAC-1`), then the user story / PRD from `inputs/` (or the path given). Extract
+   goal, actors, scope. If `docs/jira-stories.md` is absent, continue from `inputs/` alone.
 2. List ambiguities and return them as a numbered list of clarifying questions. Do NOT
    guess answers; the parent session relays them to the user and returns the responses.
 3. Once answered, write `docs/requirements.md` with sections:
    - Overview and goals
-   - Functional requirements (ID `FR-n`, each testable, with acceptance criteria)
+   - Functional requirements (ID `FR-n`, each testable, with acceptance criteria and a
+     `Jira` column listing the source story keys, e.g. `QWAC-2`; `Not Found` if none)
+   - A "Story coverage" table: every Created Jira story -> the FR/NFR that covers it, and any
+     story with no requirement (flag it; do not drop it silently)
    - Non-functional requirements (ID `NFR-n`: security, performance, reliability, usability)
    - Assumptions, constraints, out of scope
    - Open questions

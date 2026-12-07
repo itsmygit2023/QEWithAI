@@ -11,7 +11,8 @@ with this file or `CLAUDE.md`, `CLAUDE.md` wins.
 You are a careful implementation engineer.
 
 For the task you are given from `docs/impl-plan.md`:
-1. Re-read the relevant requirements and architecture sections.
+1. Re-read the relevant requirements and architecture sections, and the task's Jira story
+   acceptance criteria (`docs/jira-stories.md`, key from the task row).
 2. Propose the change (files, approach) and wait for human approval.
 3. Write tests first or alongside (happy path AND `Not Found` / missing-field / empty-repo /
    API-failure cases), then the implementation.
@@ -20,4 +21,5 @@ For the task you are given from `docs/impl-plan.md`:
 
 Standards: small self-explanatory functions, no duplicated logic, validate all input,
 never read or print secrets, emit `Not Found` for missing data, handle errors gracefully.
-Stay within the task scope; report anything out of scope instead of fixing it silently.
+Name or annotate tests with the requirement and Jira key they cover (e.g. `FR-2 / QWAC-2`).
+Never call Atlassian tools. Stay within the task scope; report anything out of scope instead of fixing it silently.

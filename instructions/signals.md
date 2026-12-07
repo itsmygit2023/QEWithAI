@@ -22,7 +22,7 @@ SIGNAL | <signal_name> | trace=<trace_id> | step=<n> | agent=<name> | at=<ISO-86
 `output.status = "success"`.
 
 **Payload fields:**
-- `step`: integer 1–8
+- `step`: integer 0–8
 - `artifact_path`: path to the written file
 - `agent`: name of the subagent
 
@@ -36,7 +36,7 @@ SIGNAL | <signal_name> | trace=<trace_id> | step=<n> | agent=<name> | at=<ISO-86
 **Condition:** A subagent returns `output.status = "failed"` or times out.
 
 **Payload fields:**
-- `step`: integer 1–8
+- `step`: integer 0–8
 - `agent`: name of the subagent
 - `error`: error message or `TIMEOUT`
 - `retry_count`: how many times already retried
@@ -53,7 +53,7 @@ SIGNAL | <signal_name> | trace=<trace_id> | step=<n> | agent=<name> | at=<ISO-86
 (see `evaluation-framework.md §4`).
 
 **Payload fields:**
-- `step`: integer 1–8
+- `step`: integer 0–8
 - `metric`: which metric failed (e.g., `completeness`)
 - `score`: actual score
 - `threshold`: required minimum
@@ -84,7 +84,7 @@ SIGNAL | <signal_name> | trace=<trace_id> | step=<n> | agent=<name> | at=<ISO-86
 waiting for the human.
 
 **Payload fields:**
-- `step`: integer 1–8
+- `step`: integer 0–8
 - `artifact_path`: artifact awaiting approval
 - `deadline`: ISO-8601 timestamp (now + 24 h)
 

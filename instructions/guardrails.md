@@ -108,6 +108,7 @@ definition is authoritative. The table below documents the rationale.
 
 | Agent | Allowed tools | Denied (explicitly) | Rationale |
 |-------|---------------|---------------------|-----------|
+| `jira-story-writer` | Read, Glob, Grep, Write, mcp__atlassian__* (create/search/read only) | Bash, Edit, mcp__github__*, Jira edit/transition/delete | Only agent allowed to write to Jira; creates only after human approval |
 | `requirements-analyst` | Read, Glob, Grep, Write | Bash, Edit, mcp__github__* | No code execution; Write needed for docs/ only |
 | `architect` | Read, Glob, Grep, Write | Bash, Edit, mcp__github__* | No code execution |
 | `design-reviewer` | Read, Glob, Grep, Write, Edit | Bash, mcp__github__* | Edit needed to update architecture.md |

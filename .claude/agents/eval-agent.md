@@ -47,7 +47,17 @@ You are the evaluation agent. You score step artifacts; you do NOT fix them.
 
 ## Scoring guidance per step
 
+### Step 0 — jira-stories.md
+- Precision: how many stories have a valid "As a / I want / so that" statement and testable
+  Given/When/Then criteria?
+- Recall: compare to the PRD / requirements.md; is each in-scope feature covered by a story?
+- Completeness: every story has ID, title, story, criteria, priority, traces-to, status and Jira key.
+- Accuracy: Created stories have a real Jira key; Draft stories have `Not Found`; no invented
+  priorities, actors or estimates (R-01).
+
 ### Step 1 — requirements.md
+- Jira traceability: every Created story from `docs/jira-stories.md` appears in the Story
+  coverage table and in at least one FR/NFR `Jira` column.
 - Precision: count FR-n / NFR-n items; how many have clear acceptance criteria vs. vague?
 - Recall: compare to PRD actors and goals; how many are reflected?
 - Completeness: required sections = Overview, Functional requirements, Non-functional requirements,

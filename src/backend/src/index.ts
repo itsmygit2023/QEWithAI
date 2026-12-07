@@ -1,4 +1,12 @@
+import { assertProductionConfig } from './config';
 import { app } from './app';
+
+try {
+  assertProductionConfig(process.env);
+} catch (err) {
+  console.error((err as Error).message);
+  process.exit(1);
+}
 
 const PORT = parseInt(process.env.PORT || '3001', 10);
 

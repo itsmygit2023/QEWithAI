@@ -10,6 +10,7 @@ Prerequisite: `docs/verification-report.md` shows all tests passing.
 
 1. Delegate to the `pr-author` subagent.
 2. Confirm with the user before pushing and opening the PR.
-3. The PR description must include: Summary, Changes Made, Test Evidence,
+3. The PR description must include: Summary, Jira Stories (`QWAC-n` keys delivered, from
+   `docs/jira-stories.md` / the verification report), Changes Made, Test Evidence,
    Known Limitations, Reviewer Checklist.
 4. Update `CHANGELOG.md`. Return the PR URL. Never merge.

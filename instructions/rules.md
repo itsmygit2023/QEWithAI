@@ -32,9 +32,9 @@ Enforced by: `block-secrets.ps1` (PreToolUse), `scan-written-secrets.ps1` (PostT
 ## R-03 — Human Approval Before Irreversible Actions
 **No irreversible action may execute without explicit human approval.** Irreversible actions
 include: pushing a commit, opening a PR, writing a production artifact for the first time,
-and applying a code-review fix.
+applying a code-review fix, and creating issues in Jira.
 
-Applies to: orchestrator, implementer, pr-author.
+Applies to: orchestrator, jira-story-writer, implementer, pr-author.
 Gate list: see `guardrails.md §3`.
 
 ---
@@ -44,14 +44,20 @@ Gate list: see `guardrails.md §3`.
 it. No requirement may be silently dropped. If a requirement cannot be covered, it must be
 listed as an open item in the relevant artifact.
 
-Applies to: architect, impl-planner, implementer, code-reviewer, verifier.
+Chain: Jira key (`QWAC-n`) -> story (`S-n`) -> `FR-n`/`NFR-n` -> component -> task `T-n` -> test
+-> PR. A Created Jira story with no requirement, task or passing test must be listed as an open
+item, never dropped. Where Step 0 was skipped, the chain starts at `FR-n`.
+
+Applies to: jira-story-writer, requirements-analyst, architect, impl-planner, implementer,
+code-reviewer, verifier, pr-author.
 Checked by: `eval-agent` (completeness metric), `code-reviewer` (Correctness area).
 
 ---
 
 ## R-05 — Step Order Enforced
-**Steps execute in order 1 → 8. No step starts before its gate artifact exists and is
-human-approved.** No step is skipped, reordered, or merged with another.
+**Steps execute in order 0 → 8. No step starts before its gate artifact exists and is
+human-approved.** No step is skipped, reordered, or merged with another. Only Step 0 may be
+skipped, and only by explicit human choice.
 
 Applies to: orchestrator.
 Enforced by: `check-step-artifacts.ps1` (Stop hook).

@@ -69,6 +69,7 @@ if (-not $content) {
 if ($content) {
     # Map artifact → required section markers
     $sectionRequirements = @{
+        'docs/jira-stories.md'         = @('As a', 'Acceptance criteria', 'Status', 'Jira key')
         'docs/requirements.md'         = @('## Overview', '## Functional', 'FR-', 'NFR-', '## Assumptions')
         'docs/architecture.md'         = @('## ', 'graph ', 'FR-', '## Technology', '## Error')
         'docs/design-review.md'        = @('## Findings', '| ID |', 'Severity', 'Recommendation', '## Decisions')

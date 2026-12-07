@@ -18,7 +18,8 @@ Write `docs/design-review.md`:
 - Findings table: ID, severity (High/Med/Low), area, finding, recommendation
 - Decisions: each finding -> accepted / rejected / deferred, with reason (confirm with the
   human where a decision is theirs)
-- Requirement coverage check
+- Requirement coverage check, including every Jira story key listed in `docs/requirements.md`
+  (a Created story with no architecture component is a finding)
 
 Then update `docs/architecture.md` for every accepted finding and note the change in a
 "Revision history" section. Never approve silently: list residual risks explicitly.

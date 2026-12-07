@@ -16,7 +16,8 @@ Produce `docs/architecture.md` containing:
 - Data flow diagram (Mermaid): source repo -> scan -> extract -> render -> output docs
 - Technology choices with justification
 - Error handling, security (secret redaction, input validation) and testing strategy
-- Traceability table mapping each FR/NFR to the component(s) that satisfy it
+- Traceability table mapping each FR/NFR (and its Jira story key from `docs/requirements.md`,
+  e.g. `QWAC-2`) to the component(s) that satisfy it
 - Risks and open questions
 
 Be concrete and minimal; do not over-engineer. Do not write production code.

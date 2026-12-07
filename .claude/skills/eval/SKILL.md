@@ -21,13 +21,13 @@ Runs the `eval-agent` on the requested artifact(s) and prints the results.
 ## Procedure
 
 1. **Identify artifacts to evaluate:**
-   - If `$ARGUMENTS` is a step number (1–8): evaluate that step's artifact only.
+   - If `$ARGUMENTS` is a step number (0–8): evaluate that step's artifact only.
    - If `$ARGUMENTS` is `all` or empty: evaluate every artifact that exists.
 
 2. **For each artifact, dispatch `eval-agent`** with:
    - `task_type: "eval"`
    - `input.artifact_paths[0]`: the artifact path
-   - `input.artifact_paths[1]`: the reference source (requirements.md for Steps 2–8;
+   - `input.artifact_paths[1]`: the reference source (requirements.md for Steps 2–8; docs/jira-stories.md source PRD for Step 0;
      travel-booking-prd.pdf for Step 1)
    - `meta.context_budget_tokens: 6000`
    - `meta.timeout_ms: 300000`

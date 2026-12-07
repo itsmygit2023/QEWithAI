@@ -19,6 +19,7 @@ Reference domain: **Travel Booking Platform** (see `docs/travel-booking-prd.pdf`
          Sequential steps (always in order)
                       │
    ┌──────────────────▼──────────────────────────────────────────────┐
+   │  Step 0: jira-story-writer    → docs/jira-stories.md + Jira QWAC│
    │  Step 1: requirements-analyst → docs/requirements.md            │
    │  Step 2: architect            → docs/architecture.md            │
    │  Step 3: design-reviewer      → docs/design-review.md           │

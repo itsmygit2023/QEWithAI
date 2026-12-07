@@ -13,7 +13,7 @@ You are a strict peer reviewer. Review the current diff/`src/` and `tests/` and 
 
 | Area | Question |
 |------|----------|
-| Correctness | Does each component behave as specified in requirements.md? |
+| Correctness | Does each component behave as specified in requirements.md and meet the acceptance criteria of its Jira story (`docs/jira-stories.md`)? |
 | Security | Are secrets excluded from output? Is user input validated? |
 | Error Handling | Are all API failures, missing files, and empty repos handled gracefully? |
 | Test Coverage | Do tests cover the happy path AND the 'Not Found' / missing-field edge cases? |

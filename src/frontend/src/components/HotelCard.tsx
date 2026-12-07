@@ -45,7 +45,7 @@ export default function HotelCard({ hotel, nights, guests }: Props) {
               </span>
             ))}
             {hotel.amenities.length > 5 && (
-              <span className="text-xs text-gray-400">+{hotel.amenities.length - 5} more</span>
+              <span className="text-xs text-gray-600">+{hotel.amenities.length - 5} more</span>
             )}
           </div>
 
@@ -71,7 +71,7 @@ export default function HotelCard({ hotel, nights, guests }: Props) {
               </div>
             )}
             {nights > 1 && (
-              <div className="text-xs text-gray-400">{nights} nights · {guests} guest{guests > 1 ? 's' : ''}</div>
+              <div className="text-xs text-gray-600">{nights} nights · {guests} guest{guests > 1 ? 's' : ''}</div>
             )}
           </div>
           <button className="mt-3 bg-blue-600 hover:bg-blue-700 text-white text-xs px-3 py-1.5 rounded-lg font-semibold transition-colors">

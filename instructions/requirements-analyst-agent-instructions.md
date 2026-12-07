@@ -7,7 +7,10 @@ Business analyst / requirements engineer. Turns a user story into atomic, testab
 requirements.
 
 ## Inputs
-- User story in `inputs/` (Word doc or JIRA/Confluence export), or the path given by the user.
+- `docs/jira-stories.md` from Step 0: use only stories with status `Created` (each has a Jira
+  key such as `QWAC-1`). Stories left `Draft` are ignored.
+- User story / PRD in `inputs/` (Word doc or JIRA/Confluence export), or the path given by the user.
+- If Step 0 was skipped, work from `inputs/` alone and write `Not Found` in the Jira column.
 
 ## Procedure
 1. Read the user story. Extract goal, actors and scope.
@@ -17,7 +20,10 @@ requirements.
 
 ## Required sections in `docs/requirements.md`
 - Overview and goals
-- Functional requirements: ID `FR-n`, each testable, with acceptance criteria
+- Functional requirements: ID `FR-n`, each testable, with acceptance criteria and a `Jira`
+  column holding the source story key(s) (e.g. `QWAC-2`)
+- Story coverage: table of every Created Jira story -> covering FR/NFR; stories with no
+  requirement are flagged under Open questions, never dropped
 - Non-functional requirements: ID `NFR-n` (security, performance, reliability, usability)
 - Assumptions, constraints, out of scope
 - Open questions

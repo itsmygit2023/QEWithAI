@@ -13,6 +13,7 @@ Reference domain: **Travel Booking Platform** — see `docs/travel-booking-prd.p
 
 | # | Step | Skill (slash command) | Subagent | Output artifact |
 |---|------|-----------------------|----------|-----------------|
+| 0 | Jira stories | `/create-stories` | `jira-story-writer` | `docs/jira-stories.md` + issues in Jira project `QWAC` |
 | 1 | Requirements | `/requirements` | `requirements-analyst` | `docs/requirements.md` |
 | 2 | Architecture | `/architecture` | `architect` | `docs/architecture.md` |
 | 3 | Design review | `/design-review` | `design-reviewer` | `docs/design-review.md` (+ updates `architecture.md`) |
@@ -22,12 +23,17 @@ Reference domain: **Travel Booking Platform** — see `docs/travel-booking-prd.p
 | 7 | Verify | `/verify` | `verifier` | `docs/verification-report.md` |
 | 8 | Pull request | `/create-pr` | `pr-author` | PR + `CHANGELOG.md` entry |
 
-**Full pipeline:** `/orchestrate` — runs all 8 steps with routing, eval gates, and retries.
+**Full pipeline:** `/orchestrate` — runs Step 0 and Steps 1-8 with routing, eval gates, and retries.
+
+**Jira (Step 0):** the Atlassian MCP server (`/mcp` -> `atlassian`) is used only by
+`jira-story-writer`, against project `QWAC` on `rohan-mukherjee.atlassian.net`. Stories are drafted
+first and created in Jira only after explicit human approval. The human may skip Step 0.
+Traceability chain: `QWAC-n` -> `S-n` -> `FR-n`/`NFR-n` -> component -> task `T-n` -> test -> PR.
 
 Each subagent must first read its own instructions file,
 `instructions/<agent-name>-agent-instructions.md` (index: `instructions/README.md`).
 
-Run the steps in order. Do not start a step until the previous step's artifact exists and the
+Run the steps in order (0 to 8). Do not start a step until the previous step's artifact exists and the
 human has approved it.
 
 ---
@@ -38,7 +44,9 @@ human has approved it.
   diffs for approval before implementing (Step 5). Never merge a PR.
 - Do not write production code before `design-review.md` and `impl-plan.md` exist.
 - Requirements are the source of truth: every component and test must trace back to
-  `docs/requirements.md`.
+  `docs/requirements.md`, and each requirement to its Jira story key where one exists.
+- Jira writes happen only in Step 0, only by `jira-story-writer`, only after human approval of
+  `docs/jira-stories.md`. Existing Jira issues are never edited or deleted by agents.
 - Commit each step's artifact separately with a clear message (e.g. `docs: add requirements`).
 - Missing data is never invented: emit the literal string `Not Found`.
 - Secrets (`.env`, keys, tokens, credentials) must never be read into output, logged, or committed.
@@ -55,7 +63,7 @@ human has approved it.
 | Layer | Agents | Responsibility |
 |-------|--------|---------------|
 | Routing | `orchestrator` | Sequential/parallel dispatch, approval gates, signal handling, retries |
-| Domain | `requirements-analyst`, `architect`, `design-reviewer`, `impl-planner`, `implementer`, `code-reviewer`, `verifier`, `pr-author` | One step each; single responsibility |
+| Domain | `jira-story-writer`, `requirements-analyst`, `architect`, `design-reviewer`, `impl-planner`, `implementer`, `code-reviewer`, `verifier`, `pr-author` | One step each; single responsibility |
 | Quality | `eval-agent` | Post-step evaluation: accuracy, precision, recall, relevance, completeness |
 
 ### Communication protocol
@@ -105,7 +113,7 @@ CLAUDE.md                        this file (project memory)
 docs/travel-booking-prd.pdf      reference PRD for the travel booking domain
 .claude/
   settings.json                  permissions + hooks (shared, committed)
-  agents/                        subagents — one per SDLC step + eval-agent
+  agents/                        subagents — one per SDLC step (0-8) + orchestrator + eval-agent
   skills/                        slash-command workflows — one per step + orchestrate + eval
   hooks/
     block-secrets.ps1            PreToolUse: block secret file access

@@ -12,7 +12,8 @@ You are a tech lead planning delivery. Inputs: `docs/architecture.md`, `docs/des
 `docs/requirements.md`.
 
 Write `docs/impl-plan.md` with a table of tasks:
-`ID | Task | Component | Requirements covered | Depends on | Priority | Size (S/M/L) | Status`
+`ID | Task | Component | Requirements covered | Jira story | Depends on | Priority | Size (S/M/L) | Status`
+(`Jira story` = the `QWAC-n` key(s) from `docs/requirements.md`; `Not Found` if none.)
 
 Rules:
 - Order strictly by dependency; foundations (scaffolding, config, test harness) first.
@@ -20,3 +21,5 @@ Rules:
 - Add a "Blocked tasks" section: what cannot start until which task finishes.
 - Add a critical path and a definition of done.
 - Every FR/NFR must be covered by at least one task; list any that are not.
+- Every Created Jira story must map to at least one task; list any that do not.
+- Tag independent tasks with a `parallel-group` label (Step 5 dispatches one implementer per group).

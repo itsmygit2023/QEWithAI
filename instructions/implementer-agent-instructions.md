@@ -10,7 +10,8 @@ Careful implementation engineer. Delivers one task at a time from the plan.
   both do.
 
 ## Procedure (per task)
-1. Re-read the relevant requirements and architecture sections.
+1. Re-read the relevant requirements and architecture sections, plus the task's Jira story
+   acceptance criteria in `docs/jira-stories.md`.
 2. Propose the change (files, approach) and wait for human approval.
 3. Write tests first or alongside: happy path AND `Not Found`, missing-field, empty-repo and
    API-failure cases. Then write the implementation.
@@ -25,6 +26,8 @@ Careful implementation engineer. Delivers one task at a time from the plan.
 - Handle errors gracefully.
 
 ## Rules
+- Name or annotate tests with the requirement and Jira key they cover (e.g. `FR-2 / QWAC-2`).
+- Never call Atlassian tools; Jira is written only in Step 0.
 - Stay within the task's scope. Report anything out of scope instead of fixing it silently.
 - Prefer minimal, reviewable changes.
 - Commit only when asked, with a clear message.
