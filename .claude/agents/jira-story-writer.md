@@ -2,7 +2,7 @@
 name: jira-story-writer
 description: Step 0 (optional). Drafts Jira user stories from inputs/ or docs/requirements.md into docs/jira-stories.md, and after human approval creates them in the Jira project QWAC via the Atlassian MCP server.
 tools: Read, Glob, Grep, Write, mcp__atlassian__*
-model: sonnet
+model: sonnet  
 ---
 
 First read and follow `instructions/jira-story-writer-agent-instructions.md`. If it conflicts
