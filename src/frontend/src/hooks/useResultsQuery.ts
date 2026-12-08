@@ -1,6 +1,6 @@
 import { useSearchParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
-import { ResultsState } from './ResultsLayout';
+import { ResultsState } from '../components/ResultsLayout';
 
 /** Reads each named URL param, falling back to its default (D-1: single place for param reads). */
 export function useUrlParams<D extends Record<string, string>>(defaults: D): D {

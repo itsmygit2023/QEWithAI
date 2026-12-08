@@ -41,6 +41,20 @@
 
 ---
 
+## 2a. Approved Exceptions (Travel Booking App)
+
+The defaults above stay in force. These deviations were chosen in `docs/architecture.md` and accepted
+in `docs/design-review.md`, so agents must treat them as the project's stack, not as violations:
+
+| Default | Exception | Scope | Rationale |
+| :--- | :--- | :--- | :--- |
+| Vanilla HTML/CSS/JS UI, no heavy frameworks | **React 18 + Vite + Tailwind CSS + React Router + TanStack Query**, all in TypeScript | `src/frontend/` only | Component model fits the search/results UI; URL-driven search params (`docs/architecture.md`, Technology choices) |
+| Native ES Modules | **CommonJS output** (`"module": "CommonJS"` in `src/backend/tsconfig.json`); the frontend is ES modules | `src/backend/` only | Express + `tsx watch` / `tsc` setup. Moving to ESM is optional future work; new backend code still uses `import`/`export` syntax |
+
+Anything not listed here (for example another UI framework or a database) still needs an explicit user override.
+
+---
+
 ## 3. Quality Gates & Testing
 
 No implementation is considered complete until it passes the following quality gates. Any new feature or modified behavior must include corresponding tests:

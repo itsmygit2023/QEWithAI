@@ -10,7 +10,7 @@ Status as of 2026-12-07: Steps 0 to 7 are done and Step 8 (pull request) is wait
 - **A Claude Capstone.** It builds an **Agentic SDLC pipeline**, where each stage of the software lifecycle is run by a Claude agent, skill, instruction file or hook.
 - **A working example product.** The pipeline builds a **Travel Booking Platform** (MVP). A traveller searches flights and hotels, then compares them in one place.
 - **A human stays in charge.** Every step needs human approval before the next one starts. Agents never merge a PR.
-- **Source document:** `docs/Travel Booking App – PRD.pdf` (dated Dec 4, 2026).
+- **Source document:** `docs/travel-booking-prd.pdf` (dated Dec 4, 2026).
 
 ---
 

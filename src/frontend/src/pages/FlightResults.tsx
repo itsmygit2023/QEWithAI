@@ -1,8 +1,8 @@
 import { searchFlights } from '../api';
 import FlightCard from '../components/FlightCard';
 import SortFilter, { Control } from '../components/SortFilter';
-import { useParamSetter } from '../components/useParamSetter';
-import { useCountParam, useResultsQuery, useUrlParams } from '../components/useResultsQuery';
+import { useParamSetter } from '../hooks/useParamSetter';
+import { useCountParam, useResultsQuery, useUrlParams } from '../hooks/useResultsQuery';
 import ResultsLayout from '../components/ResultsLayout';
 
 const CONTROLS = (sort: string, stops: string, minPrice: string, maxPrice: string): Control[] => [

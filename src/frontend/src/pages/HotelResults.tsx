@@ -1,8 +1,8 @@
 import { searchHotels } from '../api';
 import HotelCard from '../components/HotelCard';
 import SortFilter, { Control } from '../components/SortFilter';
-import { useParamSetter } from '../components/useParamSetter';
-import { useCountParam, useResultsQuery, useUrlParams } from '../components/useResultsQuery';
+import { useParamSetter } from '../hooks/useParamSetter';
+import { useCountParam, useResultsQuery, useUrlParams } from '../hooks/useResultsQuery';
 import ResultsLayout from '../components/ResultsLayout';
 
 /** Amenity names present in the hotel seed data; matching on the API is case-insensitive. */

@@ -26,7 +26,7 @@ One file per subagent, in pipeline order. Each mirrors its definition in `../.cl
 | 7 | Verify | `verifier` | [verifier-agent-instructions.md](verifier-agent-instructions.md) |
 | 8 | Pull request | `pr-author` | [pr-author-agent-instructions.md](pr-author-agent-instructions.md) |
 | 1–8 | Whole pipeline | `orchestrator` | [orchestrator-agent-instructions.md](orchestrator-agent-instructions.md) |
-| Any | Evaluation | `eval-agent` | See [evaluation-framework.md](evaluation-framework.md) |
+| Any | Evaluation | `eval-agent` | [eval-agent-instructions.md](eval-agent-instructions.md) (rubrics in [evaluation-framework.md](evaluation-framework.md)) |
 
 ---
 

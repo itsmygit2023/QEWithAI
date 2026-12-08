@@ -241,6 +241,32 @@ Reference domain: **Travel Booking Platform** (see `docs/travel-booking-prd.pdf`
 
 ---
 
+### WF-14 — Fix Loop (REVIEW_FAIL / TEST_FAIL)
+**Trigger:** `REVIEW_FAIL` (Step 6) or `TEST_FAIL` (Step 7). Sequential; never parallel.
+
+1. `implementer` reads the FAIL findings (`docs/code-review.md` or `docs/verification-report.md`)
+   and fixes `src/` and `tests/`.
+2. `code-reviewer` re-reviews (mark each finding FIXED / PARTIAL / REMAINS) or `verifier`
+   re-runs the full suite.
+3. On pass, emit `STEP_COMPLETE`. After **2 rounds** without a pass, emit `needs_human` and
+   escalate (WF-04).
+
+---
+
+### WF-15 — Review Fan-Out (Step 6)
+Up to 3 scoped `code-reviewer` instances run in parallel, one per scope:
+
+| Scope | Focus | Output section |
+|-------|-------|----------------|
+| security | auth, injection, secrets, OWASP Top-10, input validation | `## Security Findings` |
+| tests | FR/NFR coverage, assertion quality, boundary and negative cases | `## Test Coverage Findings` |
+| clarity-dry | clarity, DRY, function length, naming, dead code | `## Clarity & DRY Findings` |
+
+Findings are merged into `docs/code-review.md`, de-duplicated and sorted by severity
+(critical > high > medium > low). All pass: advance to Step 7. Any FAIL: emit `REVIEW_FAIL` (WF-14).
+
+---
+
 ## Step 5 Parallel-Group Example (Travel Booking Platform)
 
 The impl-planner tags tasks in `docs/impl-plan.md` with a `parallel-group` column.

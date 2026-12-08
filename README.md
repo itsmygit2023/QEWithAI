@@ -149,7 +149,7 @@ Not yet implemented or worth knowing:
 - **Booking, payment and My Trips** are deferred in the requirements.
 - **In-memory data:** registered users are lost when the API restarts; flights and hotels are seed data.
 - **Auth is not enforced:** login issues a token, but no endpoint requires one yet.
-- **Stack mismatch:** `.claude/tech-stack.md` calls for a vanilla HTML/CSS/JS UI and ES modules, while the app uses React and CommonJS. This needs a decision in design review.
+- **Stack exceptions:** the app uses React and CommonJS output, which differ from the `.claude/tech-stack.md` defaults. They are recorded there as approved exceptions (§2a).
 - **No linter** is configured, and there are no end-to-end tests yet.
 
 See [`CHANGELOG.md`](CHANGELOG.md) for release notes.

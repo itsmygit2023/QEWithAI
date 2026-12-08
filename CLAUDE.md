@@ -114,16 +114,18 @@ docs/travel-booking-prd.pdf      reference PRD for the travel booking domain
 .claude/
   settings.json                  permissions + hooks (shared, committed)
   agents/                        subagents — one per SDLC step (0-8) + orchestrator + eval-agent
-  skills/                        slash-command workflows — one per step + orchestrate + eval
+  skills/<name>/SKILL.md         slash-command workflows — one per step + orchestrate + eval
   hooks/
     block-secrets.ps1            PreToolUse: block secret file access
     scan-written-secrets.ps1     PostToolUse: scan written files for secrets
     check-step-artifacts.ps1     Stop: print SDLC progress summary
     trace-tool-use.ps1           PostToolUse: append trace line to pipeline.log  [NEW]
     validate-agent-output.ps1    PostToolUse: check required sections + R-14 gate [NEW]
+    enforce-budget.ps1           PostToolUse: BUDGET_80 / BUDGET_EXCEEDED per agent (needs CLAUDE_AGENT_NAME)
+  tech-stack.md                  technology constraints
 docs/                            SDLC artifacts (requirements, architecture, ...)
-  traces/                        pipeline.log + metrics.jsonl (observability)  [NEW]
-  evals/                         per-step eval reports + pipeline-summary.md   [NEW]
+  traces/                        pipeline.log (+ test-results.json, git-ignored); metrics.jsonl planned
+  evals/                         per-step eval reports (e.g. step-5-eval.md)
 instructions/
   README.md                      agent instructions index
   <agent>-agent-instructions.md  per-agent instructions (one per subagent)
@@ -137,8 +139,8 @@ instructions/
   evaluation-framework.md        eval metrics, rubrics, thresholds              [NEW]
   observability.md               tracing, logging, metrics spec                 [NEW]
 inputs/                          user story source (Word/JIRA/Confluence export)
-src/                             implementation
-tests/                           unit + integration tests
+src/backend, src/frontend        implementation; their unit tests live in src/backend/tests and beside frontend sources
+tests/                           pipeline-level tests + pass-rate gate (check-pass-rate.mjs)
 ```
 
 ---
@@ -150,5 +152,5 @@ Run from the repo root (Node 18+; API on :3001, web on :5173 with `/api` proxied
 - Install: `npm run install:all`
 - Test: `npm test` (vitest in `src/backend` and `src/frontend`)
 - Build: `npm run build`
-- Lint: `Not Found`
+- Lint: `npm run lint` (ESLint 9 flat config in `eslint.config.mjs`)
 - Run: `npm run dev` (starts API + web together; open http://localhost:5173)

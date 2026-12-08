@@ -167,6 +167,48 @@ in between.
 
 ---
 
+### REVIEW_FAIL
+**Condition:** At least one code-reviewer scope returns verdict FAIL in `docs/code-review.md`.
+**Triggers:** `WF-14` (review fix-loop, max 2 rounds).
+
+---
+
+### TEST_FAIL
+**Condition:** The verifier reports failing tests in `docs/verification-report.md`.
+**Triggers:** `WF-14` (test fix-loop, max 2 rounds).
+
+---
+
+### BUDGET_80
+**Condition:** An agent has consumed 80% of its token budget (`agent-config.md §1`). Emitted by `.claude/hooks/enforce-budget.ps1`.
+**Triggers:** warn the orchestrator; the agent shrinks its context and avoids non-essential tool calls.
+
+---
+
+### BUDGET_EXCEEDED
+**Condition:** An agent has reached its token budget. Emitted by `.claude/hooks/enforce-budget.ps1`.
+**Triggers:** halt the agent with `status = "needs_human"`; the orchestrator surfaces partial output.
+
+---
+
+### SCHEMA_INVALID
+**Condition:** An `AgentMessage` envelope fails validation against `schemas/agent-message.schema.json`.
+**Triggers:** one repair retry by the sending agent; if still invalid, `status = "failed"` and escalate (WF-04).
+
+---
+
+### EVAL_REGRESSION
+**Condition:** An eval score drops below the thresholds in `evaluation-framework.md`.
+**Triggers:** block advance to Step 8; surface the failing metrics; await human instruction (no auto-rerun).
+
+---
+
+### REQ_CHANGED
+**Condition:** The SHA-256 of `docs/requirements.md` differs from the hash recorded at Step 1 approval.
+**Triggers:** invalidate approvals after Step 1 and restart from Step 2 (rule R-01).
+
+---
+
 ## Signal Emission Protocol
 
 Signals are not actual function calls — they are structured log entries.
