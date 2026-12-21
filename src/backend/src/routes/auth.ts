@@ -5,6 +5,7 @@ import { User } from '../types';
 import { signToken } from '../middleware/auth';
 import { asyncHandler } from '../middleware/asyncHandler';
 import { createAuthRateLimiter } from '../middleware/rateLimit';
+import { mapNotFound } from '../lib/respond';
 import { Fields, validateLogin, validateRegistration } from '../utils/validation';
 
 export const authRouter = Router();
@@ -15,10 +16,10 @@ const users = new Map<string, User>();
 
 authRouter.use(['/register', '/login'], createAuthRateLimiter());
 
-function authResponse(user: User) {
+export function authResponse(user: User) {
   return {
     token: signToken({ userId: user.id, email: user.email }),
-    user: { id: user.id, name: user.name, email: user.email, role: user.role },
+    user: mapNotFound({ id: user.id, name: user.name, email: user.email, role: user.role }),
   };
 }
 
