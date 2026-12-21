@@ -4,6 +4,8 @@ import { countNights, searchHotels, HOTEL_SORTS } from '../services/hotelSearch'
 import { optionalString, optionalIsoDate, MAX_PLACE_LENGTH } from '../utils/validation';
 import { parseBoundedInt, parseEnum, parseList, parsePositiveNumber } from '../utils/params';
 
+import { listEnvelope } from '../lib/respond';
+
 export const hotelsRouter = Router();
 
 hotelsRouter.get('/search', (req: Request, res: Response): void => {
@@ -63,14 +65,10 @@ hotelsRouter.get('/search', (req: Request, res: Response): void => {
     amenities: parseList(req.query.amenities),
   });
 
-  if (results.length === 0) {
-    res.json({
-      hotels: [],
-      nights,
-      message: `No hotels found in "${trimmedCity}". Try a different city name.`,
-    });
-    return;
-  }
-
-  res.json({ hotels: results, nights, total: results.length });
+  res.json(
+    listEnvelope('hotels', results, {
+      emptyMessage: `No hotels found in "${trimmedCity}". Try a different city name.`,
+      extra: { nights },
+    })
+  );
 });
