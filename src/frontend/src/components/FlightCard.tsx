@@ -1,4 +1,4 @@
-import { Flight } from '../types';
+import { Flight, NotFound } from '../types';
 
 interface Props {
   flight: Flight;
@@ -14,7 +14,8 @@ function formatTime(isoString: string) {
   });
 }
 
-function formatDuration(minutes: number) {
+function formatDuration(minutes: number | NotFound) {
+  if (typeof minutes !== 'number') return minutes;
   const h = Math.floor(minutes / 60);
   const m = minutes % 60;
   return `${h}h ${m}m`;
