@@ -19,3 +19,7 @@ disable-model-invocation: true
 
 Checklist areas: Correctness, Security, Error Handling, Test Coverage, Code Clarity,
 DRY Principle, Dependency Safety.
+
+Story mode: if invoked with a Jira story key (e.g. `QWAC-2`), follow `instructions/story-scope.md`:
+use the story-scoped paths (`pipeline-state.ps1 paths -Story <KEY>`), pass `-Story <KEY>` to every
+state call, and name the story in the commit scope, e.g. `docs(QWAC-2): ...`.

@@ -29,14 +29,34 @@ function Write-HookBlocked($reason) {
     try { Add-Content -Path 'docs/traces/pipeline.log' -Value $line -Encoding UTF8 } catch {}
 }
 
+# ── Story scope (R-16): CLAUDE_STORY_ID selects the one story folder this agent may write ─────
+$storyId = $env:CLAUDE_STORY_ID
+if ($storyId -and $storyId -cnotmatch '^[A-Z][A-Z0-9]*-[0-9]+$') {
+    [Console]::Error.WriteLine("Blocked (R-16): CLAUDE_STORY_ID '$storyId' is not a Jira key such as QWAC-1.")
+    exit 2
+}
+$storyDocs = if ($storyId) { "docs/stories/$storyId" } else { 'docs' }
+
+if ($storyId) {
+    $sharedStepDocs = '^docs/(requirements|architecture|design-review|impl-plan|code-review|verification-report)\.md$'
+    # Only pr-author may fold the approved story delta into the shared baseline architecture.
+    $isBaselineMerge = ($filePath -eq 'docs/architecture.md') -and ($env:CLAUDE_AGENT_NAME -eq 'pr-author')
+    $isOtherStory = ($filePath -match '^docs/stories/([^/]+)/') -and ($matches[1] -cne $storyId)
+    if (($filePath -match $sharedStepDocs -and -not $isBaselineMerge) -or $isOtherStory) {
+        Write-HookBlocked 'R-16'
+        [Console]::Error.WriteLine("Blocked (R-16): story $storyId may not write '$filePath'. Write inside docs/stories/$storyId/ instead (see instructions/story-scope.md).")
+        exit 2
+    }
+}
+
 # ── Rule R-14: No src/ writes before design-review.md and impl-plan.md exist ──────────────────
 if ($filePath -match '^src/') {
-    $designReviewExists = Test-Path 'docs/design-review.md'
-    $implPlanExists     = Test-Path 'docs/impl-plan.md'
+    $designReviewExists = Test-Path "$storyDocs/design-review.md"
+    $implPlanExists     = Test-Path "$storyDocs/impl-plan.md"
     if (-not $designReviewExists -or -not $implPlanExists) {
         $missing = @()
-        if (-not $designReviewExists) { $missing += 'docs/design-review.md' }
-        if (-not $implPlanExists)     { $missing += 'docs/impl-plan.md' }
+        if (-not $designReviewExists) { $missing += "$storyDocs/design-review.md" }
+        if (-not $implPlanExists)     { $missing += "$storyDocs/impl-plan.md" }
         $msg = "Blocked (R-14): Cannot write to src/ before $($missing -join ' and ') exist. Complete the design review and implementation plan first."
         Write-HookBlocked 'R-14'
         [Console]::Error.WriteLine($msg)
@@ -69,7 +89,7 @@ if (-not $pathAllowed) {
 }
 
 # ── R-13: Agent metadata comment required on docs/*.md writes (A2 fix) ───────────────────────
-if ($filePath -match '^docs/[^/]+\.md$') {
+if ($filePath -match '^docs/(stories/[^/]+/)?[^/]+\.md$') {
     $content13 = $data.tool_input.content
     if (-not $content13 -and (Test-Path $filePath)) {
         $content13 = Get-Content -LiteralPath $filePath -Raw -ErrorAction SilentlyContinue
@@ -103,7 +123,8 @@ if ($content) {
         'docs/verification-report.md'  = @('## Test results', 'FR-', '## Coverage', '## Failures', '## Traceability')
     }
 
-    $key = $filePath
+    # Story-scoped artifacts must contain the same required sections as the shared ones.
+    $key = $filePath -replace '^docs/stories/[^/]+/', 'docs/'
     if ($sectionRequirements.ContainsKey($key)) {
         $missingMarkers = @()
         foreach ($marker in $sectionRequirements[$key]) {

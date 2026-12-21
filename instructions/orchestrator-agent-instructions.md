@@ -25,6 +25,13 @@ agent.
 | 7 | Verify | `verifier` | [verifier-agent-instructions.md](verifier-agent-instructions.md) | `docs/verification-report.md` |
 | 8 | Pull request | `pr-author` | [pr-author-agent-instructions.md](pr-author-agent-instructions.md) | PR + `CHANGELOG.md` |
 
+## Story mode (independent user stories)
+To run a user story alongside others, follow `story-scope.md`: pass `story` in every AgentMessage,
+set `CLAUDE_STORY_ID`, use `-Story <KEY>` on every state call, take artifact paths from
+`pipeline-state.ps1 paths -Story <KEY>`, and substitute them for the `docs/<name>.md` paths in the
+tables below. Park a story with `blocked` while it waits on a reviewer/BA and offer to continue
+another story; start a second one only with the human's confirmation that it is independent.
+
 ## Context slices (R-09)
 Pass only these per step, never raw conversation history:
 

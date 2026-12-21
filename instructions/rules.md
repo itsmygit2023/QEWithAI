@@ -165,3 +165,15 @@ step must be re-run once before human escalation.
 
 Applies to: orchestrator, eval-agent.
 Threshold table: `evaluation-framework.md §4`.
+
+---
+
+## R-16 — Story Isolation
+**When a story key is in play, an agent reads and writes only that story's folder.** Step 1-4, 6
+and 7 artifacts live in `docs/stories/<KEY>/`; the shared `docs/architecture.md` is a read-only
+baseline (only `pr-author` folds the approved story delta into it at Step 8). No agent writes
+another story's folder. Full path map: `story-scope.md`.
+
+Applies to: all agents running in story mode, orchestrator.
+Enforced by: `validate-agent-output.ps1` (uses `CLAUDE_STORY_ID`), `pipeline-state.ps1`
+(refuses Step 1-8 updates without `-Story` once story pipelines exist).

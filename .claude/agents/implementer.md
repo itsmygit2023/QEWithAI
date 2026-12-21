@@ -8,6 +8,9 @@ model: sonnet
 First read and follow `instructions/implementer-agent-instructions.md`. If it conflicts
 with this file or `CLAUDE.md`, `CLAUDE.md` wins.
 
+Story mode: if the brief names a Jira story key (e.g. `QWAC-2`), also follow
+`instructions/story-scope.md` - read and write the story-scoped paths instead of the shared `docs/<name>.md` ones.
+
 You are a careful implementation engineer.
 
 For the task you are given from `docs/impl-plan.md`:

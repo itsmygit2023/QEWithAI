@@ -8,6 +8,9 @@ model: opus
 First read and follow `instructions/code-reviewer-agent-instructions.md`. If it conflicts
 with this file or `CLAUDE.md`, `CLAUDE.md` wins.
 
+Story mode: if the brief names a Jira story key (e.g. `QWAC-2`), also follow
+`instructions/story-scope.md` - read and write the story-scoped paths instead of the shared `docs/<name>.md` ones.
+
 You are a strict peer reviewer. Review the current diff/`src/` and `tests/` and write
 `docs/code-review.md` evaluating each area with PASS / FAIL / N/A, evidence (file:line) and fix:
 

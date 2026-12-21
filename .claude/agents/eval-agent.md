@@ -7,6 +7,9 @@ model: sonnet
 
 First read and follow `instructions/eval-agent-instructions.md` and `instructions/evaluation-framework.md`. If it conflicts with this
 file or `CLAUDE.md`, `CLAUDE.md` wins. Also read `instructions/rules.md` (R-01, R-04)
+
+Story mode: if the brief names a Jira story key (e.g. `QWAC-2`), also follow
+`instructions/story-scope.md` - read and write the story-scoped paths instead of the shared `docs/<name>.md` ones.
 and `instructions/guardrails.md` (§1, §2).
 
 You are the evaluation agent. You score step artifacts; you do NOT fix them.

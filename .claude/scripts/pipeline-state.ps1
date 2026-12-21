@@ -20,6 +20,7 @@
     current [-Story K]                        print the first step that is not approved/skipped
     set   [-Story K] -Step <n> -Status <s> [-Note ..] [-Commit <sha>] [-BlockedOn <who>]
     stories                                   one line per story pipeline (current step and status)
+    paths [-Story K]                          print the artifact path of every step (see instructions/story-scope.md)
 
   Statuses: pending, in_progress, awaiting_approval, approved, failed, skipped, unverified, blocked
   'unverified' = artifact existed at init but no approval was ever recorded; the human must
@@ -27,10 +28,12 @@
   'blocked'    = work is paused on an external answer (reviewer, BA, ...). Needs -BlockedOn; put the
   question in -Note. Resume with in_progress (or awaiting_approval if it was waiting for approval).
   A blocked step still gates later steps of the same story (R-05).
+  Once any story pipeline exists, 'set' without -Story is refused for Steps 1-8 (the project file
+  then only tracks Step 0), so a story's progress can never be recorded in the wrong file.
 #>
 param(
     [Parameter(Position = 0)]
-    [ValidateSet('init', 'show', 'current', 'set', 'stories')]
+    [ValidateSet('init', 'show', 'current', 'set', 'stories', 'paths')]
     [string]$Command = 'show',
     [int]$Step = -1,
     [ValidateSet('pending', 'in_progress', 'awaiting_approval', 'approved', 'failed', 'skipped', 'unverified', 'blocked')]
@@ -198,6 +201,15 @@ function Show-Stories {
     }
 }
 
+function Test-StoriesExist {
+    $null -ne (Get-ChildItem $StoriesDir -Directory -ErrorAction SilentlyContinue |
+        Where-Object { Test-Path (Join-Path $_.FullName 'pipeline-state.json') } | Select-Object -First 1)
+}
+
+function Show-Paths {
+    foreach ($entry in (Get-Catalog)) { 'Step {0}  {1}' -f $entry.n, $entry.artifact }
+}
+
 function Set-StepStatus($State, [int]$StepNo, [string]$NewStatus) {
     $target = $State.steps | Where-Object { $_.step -eq $StepNo }
     if (-not $target) {
@@ -267,10 +279,14 @@ switch ($Command) {
     }
     'set' {
         if ($Step -lt 0 -or -not $Status) { Fail "'set' needs -Step <n> and -Status <status>." }
+        if (-not $Story -and $Step -ne 0 -and (Test-StoriesExist)) {
+            Fail "story pipelines exist; pass -Story <KEY> to record Step $Step (the project file only tracks Step 0)."
+        }
         $state = Read-State
         Set-StepStatus $state $Step $Status
         Save-State $state
         Show-State $state
     }
     'stories' { Show-Stories }
+    'paths'   { Show-Paths }
 }

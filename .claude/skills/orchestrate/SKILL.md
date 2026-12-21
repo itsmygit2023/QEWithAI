@@ -2,7 +2,7 @@
 name: orchestrate
 description: Run the full SDLC pipeline (Step 0 Jira stories + Steps 1-8) with orchestration routing — sequential steps, parallel implementation tasks, eval gates, approval gates, retries, and circuit breaker. Resumes from the current step automatically.
 disable-model-invocation: true
-argument-hint: "[--from <step-number>] [--trace-id <id>]"
+argument-hint: "[--story <QWAC-n>] [--from <step-number>] [--trace-id <id>]"
 ---
 
 # Full Pipeline Orchestration
@@ -36,6 +36,23 @@ routing, evaluation gates, and observability initialisation.
 5. **Read signals backlog:** Scan `docs/traces/pipeline.log` for unhandled SIGNAL lines
    from the previous session. Surface any pending `EVAL_BELOW_THRESHOLD` or `STEP_FAILED`
    before proceeding.
+
+## Story mode (`--story QWAC-n`)
+
+Runs Steps 1-8 for one user story so independent stories can progress while another is `blocked`
+on a reviewer/BA. Follow `instructions/story-scope.md`:
+
+1. Use `-Story QWAC-n` on every `pipeline-state.ps1` call (`init` creates
+   `docs/stories/QWAC-n/pipeline-state.json`; trace ID `run-QWAC-n-<YYYYMMDD>`).
+2. Also export `CLAUDE_STORY_ID` (hooks enforce story isolation with it):
+   ```powershell
+   [System.Environment]::SetEnvironmentVariable('CLAUDE_STORY_ID', 'QWAC-n', 'Process')
+   ```
+3. Replace the gate/context paths below with the output of `pipeline-state.ps1 paths -Story QWAC-n`.
+4. Run `pipeline-state.ps1 stories` first; if another story is `blocked` or in flight, confirm with the
+   human that this one is independent before starting.
+5. When a step waits on an outside answer, record `set -Status blocked -BlockedOn "<who>" -Note "<question>"`,
+   say so, and offer to continue another story.
 
 ## Routing Table
 

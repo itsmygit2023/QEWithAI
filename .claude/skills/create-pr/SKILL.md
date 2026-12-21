@@ -14,3 +14,7 @@ Prerequisite: `docs/verification-report.md` shows all tests passing.
    `docs/jira-stories.md` / the verification report), Changes Made, Test Evidence,
    Known Limitations, Reviewer Checklist.
 4. Update `CHANGELOG.md`. Return the PR URL. Never merge.
+
+Story mode: if invoked with a Jira story key (e.g. `QWAC-2`), follow `instructions/story-scope.md`:
+use the story-scoped paths (`pipeline-state.ps1 paths -Story <KEY>`), pass `-Story <KEY>` to every
+state call, and name the story in the commit scope, e.g. `docs(QWAC-2): ...`.

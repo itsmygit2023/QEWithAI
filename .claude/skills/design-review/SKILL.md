@@ -15,3 +15,7 @@ Prerequisite: `docs/architecture.md` exists.
 4. Commit: `docs: add design review and update architecture`.
 
 No production code may be written until this step is complete.
+
+Story mode: if invoked with a Jira story key (e.g. `QWAC-2`), follow `instructions/story-scope.md`:
+use the story-scoped paths (`pipeline-state.ps1 paths -Story <KEY>`), pass `-Story <KEY>` to every
+state call, and name the story in the commit scope, e.g. `docs(QWAC-2): ...`.

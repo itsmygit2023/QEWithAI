@@ -13,3 +13,7 @@ Prerequisite: `docs/architecture.md` and `docs/design-review.md` exist.
    covered by a task.
 3. Review the plan with the user and adjust priorities.
 4. Commit: `docs: add implementation plan`.
+
+Story mode: if invoked with a Jira story key (e.g. `QWAC-2`), follow `instructions/story-scope.md`:
+use the story-scoped paths (`pipeline-state.ps1 paths -Story <KEY>`), pass `-Story <KEY>` to every
+state call, and name the story in the commit scope, e.g. `docs(QWAC-2): ...`.

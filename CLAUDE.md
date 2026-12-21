@@ -91,16 +91,19 @@ See `instructions/signals.md` and `instructions/workflows.md`.
 `approved`, `failed`, `skipped`, `unverified`, `blocked`), retries, approval time and commit, so
 sessions can resume without guessing from file presence. `blocked` = paused on an outside answer
 (needs `-BlockedOn`). Independent user stories get their own pipeline with `-Story <KEY>`
-(Steps 1-8, `docs/stories/<KEY>/pipeline-state.json`); `pipeline-state.ps1 stories` lists them. It is written only by
-`.claude/scripts/pipeline-state.ps1`, which enforces valid transitions and step order (R-05).
-View it with `/pipeline-status`. Commit it with the step it describes.
+(Steps 1-8, `docs/stories/<KEY>/pipeline-state.json`); `pipeline-state.ps1 stories` lists them.
+State files are written only by `.claude/scripts/pipeline-state.ps1`, which enforces valid transitions
+and step order (R-05). View them with `/pipeline-status`. Commit each with the step it describes.
+
+In story mode the Step 1-4, 6, 7 documents also live in `docs/stories/<KEY>/`, and the shared
+`docs/architecture.md` is a read-only baseline: see `instructions/story-scope.md` (R-16).
 
 ### Guardrails
 Input/output validation, approval gates, least-privilege tool access, and secret redaction
 rules are defined in `instructions/guardrails.md`. Hooks enforce the security rules.
 
 ### Deterministic rules
-15 numbered rules (R-01 through R-15) in `instructions/rules.md` cover all invariants:
+16 numbered rules (R-01 through R-16) in `instructions/rules.md` cover all invariants:
 no invented data, no secrets, human approval, traceability chain, step order, etc.
 
 ### Evaluation
@@ -143,7 +146,8 @@ instructions/
   schemas/
     agent-message.schema.json    agent-to-agent communication protocol          [NEW]
   guardrails.md                  input/output validation, approval gates        [NEW]
-  rules.md                       deterministic reusable rules (R-01–R-15)       [NEW]
+  story-scope.md                 per-story paths + isolation (R-16)             [NEW]
+  rules.md                       deterministic reusable rules (R-01–R-16)       [NEW]
   signals.md                     events/conditions/triggers                     [NEW]
   workflows.md                   WF-01–WF-13 routing + parallel execution       [NEW]
   evaluation-framework.md        eval metrics, rubrics, thresholds              [NEW]
