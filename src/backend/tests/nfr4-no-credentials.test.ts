@@ -4,7 +4,7 @@ import request from 'supertest';
 import express from 'express';
 import jwt from 'jsonwebtoken';
 import { app } from '../src/app';
-import { signToken, verifyToken } from '../src/middleware/auth';
+import { verifyToken } from '../src/middleware/auth';
 import { resolveJwtSecret } from '../src/config';
 import { errorHandler } from '../src/middleware/errorHandler';
 
