@@ -3,87 +3,72 @@
   "step": 3,
   "artifact": "docs/design-review.md",
   "agent": "design-reviewer",
-  "trace_id": "run-travel-booking-20261211",
-  "evaluated_at": "2026-12-11T00:00:00Z",
+  "trace_id": "run-travel-booking-20261217",
+  "evaluated_at": "2026-12-21T00:00:00Z",
   "scores": {
-    "accuracy": 0.92,
+    "accuracy": 0.93,
     "precision": null,
-    "recall": 0.94,
+    "recall": 1.0,
     "relevance": 3,
     "completeness": 1.0,
-    "workflow_success": false,
+    "workflow_success": true,
     "latency_ms": null
   },
   "thresholds_met": { "accuracy": true, "recall": true, "relevance": true, "completeness": true },
   "overall": "PASS",
   "not_found_count": 6,
-  "not_found_items": ["production CORS origin", "HTTPS mechanism", "deployment topology", "page-load measurement method", "seed-load guard (index.ts)", "a11y.test.tsx coverage"],
+  "not_found_items": ["production CORS origin", "HTTPS mechanism", "deployment topology", "page-load measurement method", "a11y.test.tsx coverage", "regression test for FR-2 date fallback"],
   "recommendations": [
-    "DRV-20 is resolvable now: index.ts has no seed guard. Drop the R-5 mitigation.",
-    "Flag architecture.md NFR-4/NFR-5 traceability rows that cite index.ts for the error handler and safe logging. Those live in middleware/errorHandler.ts.",
-    "Fix the evidence line in DRV-04: the file is src/frontend/src/a11y.test.tsx."
+    "Line 156 still says human approval of v1.3.0 is not recorded. Update it at the next human gate to name v1.4.0.",
+    "QWAC-10 lists middleware/auth.ts, which architecture FR-1 does not list (architecture NFR-2 does). The mapping is valid because QWAC-10 maps to NFR-2. Mention the source if you want an exact match.",
+    "DRV-22 (Med, FR-2 date fallback) is still open. Carry it into the Step 4 impl-plan and have the requirements owner update OQ-5.",
+    "The reviewer did not read utils/validation.ts, asyncHandler.ts, data/seed.ts or the frontend components. Re-verify before Step 5 closes."
   ]
 }
 ```
 
-# Step 3 Evaluation: design-review.md (v1.2.0)
+# Step 3 Evaluation: design-review.md (v1.4.0)
 
-Reference sources: docs/requirements.md v1.3.0, docs/architecture.md v1.3.0. Latency is Not Found because no sent_at/completed_at timestamps were supplied. Precision is not applicable to Step 3.
+Reference sources: docs/architecture.md v1.5.0 and docs/requirements.md v1.4.0, both human-approved. Latency is Not Found because no sent_at/completed_at timestamps were supplied. Precision is not applicable to Step 3. This is a re-evaluation after a Jira-traceability refresh. The previous eval (v1.3.0) passed.
 
 ## Score table
 
 | Metric | Score | Threshold | Result | Evidence |
 |---|---|---|---|---|
-| Accuracy | 0.92 | 0.85 | PASS | 11 of 12 spot-checked claims verified. Unverifiable or stale: DRV-20. See spot-check table. |
+| Accuracy | 0.93 | 0.85 | PASS | All 11 Jira rows match requirements v1.4.0 Story Coverage. The components for QWAC-17/18 match architecture v1.5.0. Findings DRV-01 to DRV-22 are unchanged, and the v1.3.0 spot-checks against src/ (12 of 12 effectively verified) still stand. Minor deduction for the stale approval note at line 156. |
 | Precision | n/a | n/a | n/a | Not applicable to Step 3. |
-| Recall | 0.94 | 0.80 | PASS | 33 of 34 required items covered. Prior run was 0.63. |
-| Relevance | 3 | 3 | PASS | Content is on-domain (flight and hotel search, auth). Fewer than 5 checklist entities exist in scope (no payment, booking, notifications, reviews). Scope is an MVP, so 3 and not 4. |
-| Completeness | 1.00 | 0.85 | PASS | 4 of 4 required sections present: Findings, Decisions, Requirement Coverage Check, Revision History. Residual Risks and Approval are extras. |
-| Workflow success | false | info | n/a | This is a re-run after a prior Step 3 recall failure (0.63). |
+| Recall | 1.00 | 0.80 | PASS | 34 of 34 required items covered: FR-1..5 and NFR-1..6 (11), OQ-1..8 (8), QWAC-9..19 (11), and the six Step 2 eval items (DRV-15..19 and DRV-07). |
+| Relevance | 3 | 3 | PASS | On-domain (flight and hotel search, auth). The MVP scope has fewer than 5 checklist entities (no payment, booking, notifications, reviews). |
+| Completeness | 1.00 | 0.85 | PASS | 4 of 4 required sections present: Findings (line 20), Decisions (49), Requirement Coverage Check (82), Revision History (9). Residual Risks and Approval are extras. The R-13 header comment (line 1, agent/version/step/trace) is present. |
+| Workflow success | true | info | n/a | Orchestrator verified by git diff that the change is traceability only. |
 | Latency | Not Found | info | n/a | No timestamps. |
 
 Overall: PASS. All thresholds are met.
 
-## Recall derivation
+## Jira-traceability checks
 
-The required items are:
-- FR-1 to FR-5 and NFR-1 to NFR-6 (11 items). All 11 appear in the Requirement Coverage Check.
-- OQ-1 to OQ-8 (8 items). All 8 appear in the Open questions table, including OQ-4 (DRV-19).
-- QWAC-1 to QWAC-8 (8 items). All 8 are mapped to requirements and components. Draft stories S-2, S-9 and S-10 are noted.
-- The six Step 2 eval items (6 items). They map to DRV-15, DRV-16, DRV-17, DRV-18, DRV-19 and DRV-07.
-
-That is 33 items covered. One false negative remains: architecture.md traceability rows NFR-4 and NFR-5 cite `index.ts (error handler, safe logging / global error handler, seed guard)`. In the code, index.ts holds only `assertConfig` and `app.listen`. The review did not flag this discrepancy. Recall is 33/34, about 0.97. I scored 0.94 to allow for the unread-file risk.
-
-## Spot-check of design-reviewer claims against src/
-
-| # | Claim | Finding | Result |
-|---|---|---|---|
-| 1 | `lib/respond.ts` and `lib/validate.ts` do not exist (DRV-07, DRV-18) | The glob of `src/backend/src/**` shows no `lib/` directory. | Verified |
-| 2 | `utils/validation.ts` exists (DRV-08, DRV-18) | The file is present, with `MAX_PLACE_LENGTH = 100` at line 4. | Verified |
-| 3 | `verifyToken` is not used on search routes (DRV-17) | `verifyToken` appears only at `middleware/auth.ts:12`. No route imports or uses it. | Verified |
-| 4 | `verifyToken` rejects a missing token (DRV-17) | `auth.ts:15` returns 401 "Missing or invalid Authorization header". | Verified |
-| 5 | Only `Not Found` in code is the 404 body (DRV-07) | The only match is `app.ts:22`. | Verified |
-| 6 | The dev JWT default applies only when `NODE_ENV=development`, otherwise it throws (DRV-01) | `config.ts:10-11` matches. | Verified |
-| 7 | Seed has 37 entries (DRV-03) | `seed.ts` has 37 `id:` entries. | Verified |
-| 8 | CORS allow-list is hardcoded to localhost (DRV-13) | `app.ts:10` lists `localhost:5173` and `localhost:4173`. | Verified |
-| 9 | JWT lifetime is 7 days (DRV-12) | `auth.ts:28` has `expiresIn: '7d'`. | Verified |
-| 10 | Register returns 409 for an existing email; login returns a generic 401 (DRV-11, FR-1) | `routes/auth.ts:68` returns 409 and `routes/auth.ts:97` returns 401 "Invalid email or password". | Verified |
-| 11 | No trust-proxy setting (DRV-14) | No `trust proxy` anywhere in `src/backend/src`. | Verified |
-| 12 | `index.ts` was not read, so the seed-load guard is Not Found (DRV-20) | `index.ts` is 15 lines and has no seed guard. The "Not Found" status is cautious. The finding is stale, not wrong. | Partially correct |
-
-`a11y.test.tsx` exists at `src/frontend/src/a11y.test.tsx` (DRV-04), so that claim is also correct.
+| Check | Result |
+|---|---|
+| Coverage table keys equal the requirements v1.4.0 Story Coverage keys | Pass. QWAC-9..19, 11 rows, no extras and no omissions. |
+| FR/NFR mappings equal requirements Story Coverage | Pass. All 11 rows match: 9 and 10 map to FR-1 and NFR-2; 11 to FR-2 and NFR-1; 12 to FR-3; 13 and 14 to FR-4; 15 and 16 to FR-5; 17 to NFR-1; 18 to NFR-2; 19 to NFR-3. |
+| QWAC-17 components match architecture NFR-1 traceability | Pass. `routes/flights.ts`, `routes/hotels.ts`, `data/seed.ts`, `api/index.ts`, Vite build. |
+| QWAC-18 components match architecture NFR-2 traceability | Pass. `routes/auth.ts`, `middleware/auth.ts`, `utils/validation.ts`, plus the HTTPS deployment-level note. |
+| QWAC-10 components | Pass with a note. `routes/auth.ts` and `Auth.tsx` come from architecture FR-1. `middleware/auth.ts` comes from architecture NFR-2, which QWAC-10 also maps to. |
+| QWAC-1..8 appear only in the revision row | Pass. The only occurrence is line 13 (the v1.4.0 revision row). |
+| Draft-story wording replaced | Pass. Line 116 states that no Created story lacks a component. OQ-7 (line 128) and the Approval bullet (line 153) mark it superseded and keep the original 2026-12-11 wording. |
+| Findings, severities, recommendations and decisions unchanged | Consistent with the orchestrator's git diff. DRV-01..22 and the Decisions table read the same as v1.3.0. |
+| Version and traces-to header | Pass. v1.4.0, traces to architecture v1.5.0 and requirements v1.4.0, with one new revision row. |
 
 ## Not Found usage
 
-Each `Not Found` marks real missing data: the production origin, HTTPS mechanism, deployment topology and page-load method. The exception is DRV-20 (seed guard), which was resolvable by reading a 15-line file.
+Each `Not Found` marks genuinely missing data: production CORS origin, HTTPS mechanism, deployment topology, page-load measurement method, `a11y.test.tsx` coverage, and the FR-2 regression test. The earlier DRV-20 laziness issue was fixed in v1.3.0. No invented data was found, and the Jira keys and story ids match the source documents.
 
 ## Blocking gaps
 
-None. All thresholds pass.
+None.
 
 ## Non-blocking gaps
 
-1. DRV-20 and risk R-5: `index.ts` has no seed guard. The R-5 mitigation in architecture.md describes something that does not exist.
-2. architecture.md NFR-4 and NFR-5 traceability cite `index.ts` for the error handler and safe logging. The real component is `middleware/errorHandler.ts`.
-3. The review's verification basis omits `index.ts`, `dev.ts`, `services/*` and `utils/params.ts`. FR-4 rendering and FR-5 amenity logic are marked unverified, which is honest.
-4. The review's Approval section depends on human decisions (DRV-06, DRV-07, DRV-10, OQ-6, OQ-7). Step 4 must not start until the human makes them.
+1. Line 156 refers to human approval of v1.3.0 only. It does not mention v1.4.0, which the orchestrator says is an approved refresh.
+2. The verification basis still leaves some files unread (`utils/validation.ts`, `asyncHandler.ts`, `data/seed.ts`, frontend components). They are marked unverified, which is honest.
+3. DRV-22 (Med) is not yet a human-decided item.

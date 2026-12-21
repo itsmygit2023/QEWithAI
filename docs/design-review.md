@@ -1,15 +1,16 @@
-<!-- agent: design-reviewer | version: 2026-12-11 | step: 3 | trace: run-travel-booking-20261211 -->
+<!-- agent: design-reviewer | version: 2026-12-21 | step: 3 | trace: run-travel-booking-20261217 -->
 # Design Review: Travel Booking App
 
-**Version:** 1.3.0
+**Version:** 1.4.0
 **Reviewer:** design-reviewer
-**Traces to:** docs/architecture.md (v1.4.0), docs/requirements.md (v1.3.0)
+**Traces to:** docs/architecture.md (v1.5.0), docs/requirements.md (v1.4.0)
 **Verification basis:** file listing of `src/` plus reads of `app.ts`, `index.ts`, `dev.ts`, `config.ts`, `routes/{auth,flights,hotels}.ts`, `middleware/{auth,errorHandler,rateLimit}.ts`, `services/{flightSearch,hotelSearch}.ts`, `utils/params.ts`, `auth/session.ts`. Files not read are marked Not Found / not verified (e.g. `utils/validation.ts`, `asyncHandler.ts`, `data/seed.ts`, frontend components).
 
 ## Revision History
 
 | Version | Date | Change |
 |---------|------|--------|
+| 1.4.0 | 2026-12-21 | Jira traceability refresh only; deleted keys QWAC-1..8 replaced by QWAC-9..19; no finding or decision changed |
 | 1.3.0 | 2026-12-11 | Recorded human decisions (DRV-06, DRV-07, DRV-10, OQ-6, OQ-7, residual risks). Fixed eval gaps: removed non-existent seed-load guard (R-5, DRV-20); widened verification basis. Reading `services/flightSearch.ts` showed the FR-2 date fallback is still present, so DRV-22 corrected and raised to Med. |
 | 1.2.0 | 2026-12-11 | Re-run against architecture 1.2.0 and requirements 1.3.0. Added DRV-07 to DRV-19 (including the six Step 2 eval items), full FR/NFR/OQ coverage check, updated dispositions for DRV-01/DRV-04 after checking `src/`. |
 | 1.1.0 | 2026-12-10 | Added Requirement Coverage Check, DRV-06 (localStorage JWT), Residual Risks. |
@@ -100,16 +101,19 @@ Architectural decisions D-1 to D-9 in architecture.md are retained. D-4 and D-5 
 
 | Key | Story | Requirement | Component(s) | Covered? |
 |-----|-------|-------------|--------------|----------|
-| QWAC-1 | Register | FR-1, NFR-2 | `routes/auth.ts`, `Auth.tsx` | Yes |
-| QWAC-2 | Search flights | FR-2, NFR-1 | `routes/flights.ts`, `FlightSearchForm.tsx`, `FlightResults.tsx` | Yes |
-| QWAC-3 | Search hotels | FR-3 | `routes/hotels.ts`, `HotelSearchForm.tsx`, `HotelResults.tsx` | Yes |
-| QWAC-4 | Flight result details | FR-4 | `FlightCard.tsx` | Yes |
-| QWAC-5 | Hotel result details | FR-4 | `HotelCard.tsx` | Yes |
-| QWAC-6 | Sort/filter flights | FR-5 | `SortFilter.tsx`, `routes/flights.ts` | Yes |
-| QWAC-7 | Sort/filter hotels | FR-5 | `SortFilter.tsx`, `routes/hotels.ts` | Yes |
-| QWAC-8 | Accessibility | NFR-3 | Semantic HTML in all UI files; axe-core | Partial (audit pending) |
+| QWAC-9 | Register (S-1) | FR-1, NFR-2 | `routes/auth.ts`, `Auth.tsx` | Yes |
+| QWAC-10 | Log in (S-2) | FR-1, NFR-2 | `routes/auth.ts`, `Auth.tsx`, `middleware/auth.ts` | Yes |
+| QWAC-11 | Search flights (S-3) | FR-2, NFR-1 | `routes/flights.ts`, `FlightSearchForm.tsx`, `FlightResults.tsx` | Yes |
+| QWAC-12 | Search hotels (S-4) | FR-3 | `routes/hotels.ts`, `HotelSearchForm.tsx`, `HotelResults.tsx` | Yes |
+| QWAC-13 | Flight result details (S-5) | FR-4 | `FlightCard.tsx` | Yes |
+| QWAC-14 | Hotel result details (S-6) | FR-4 | `HotelCard.tsx` | Yes |
+| QWAC-15 | Sort/filter flights (S-7) | FR-5 | `SortFilter.tsx`, `routes/flights.ts` | Yes |
+| QWAC-16 | Sort/filter hotels (S-8) | FR-5 | `SortFilter.tsx`, `routes/hotels.ts` | Yes |
+| QWAC-17 | Performance (S-9) | NFR-1 | `routes/flights.ts`, `routes/hotels.ts`, `data/seed.ts`, `api/index.ts`, Vite build | Yes |
+| QWAC-18 | Security (S-10) | NFR-2 | `routes/auth.ts`, `middleware/auth.ts`, `utils/validation.ts`; HTTPS deployment-level | Yes |
+| QWAC-19 | Accessibility (S-11) | NFR-3 | Semantic HTML in all UI files; axe-core | Partial (audit pending) |
 
-No Created story lacks an architecture component. Draft stories S-2, S-9, S-10 have no Jira key; covered by FR-1/NFR-2, NFR-1, NFR-2 components respectively.
+No Created story lacks an architecture component. NFR-4, NFR-5 and NFR-6 have no Jira stories (requirements OQ-4).
 
 ### Open questions
 
@@ -121,7 +125,7 @@ No Created story lacks an architecture component. Draft stories S-2, S-9, S-10 h
 | OQ-4 | Resolved; mapped (added 1.3.0) | Consistent |
 | OQ-5 | Fix designed; NOT implemented in `services/flightSearch.ts` (DRV-22) | Gap; impl-plan task |
 | OQ-6 | Server 400 authoritative; client check-out hint | Human confirmed default 2026-12-11 |
-| OQ-7 | Drafts S-2, S-9, S-10 stay uncreated in Jira; `Not Found` | Human confirmed 2026-12-11 |
+| OQ-7 | Drafts S-2, S-9, S-10 stay uncreated in Jira; `Not Found` | Human confirmed 2026-12-11. Superseded 2026-12-21: stories created in Jira 2026-12-16 as QWAC-10, QWAC-17, QWAC-18. |
 | OQ-8 | PRD PDF unverified | Open; R-9 |
 
 ---
@@ -146,7 +150,7 @@ Human decisions, given by the human on 2026-12-11 (recorded by design-reviewer o
 - DRV-10: keep existing `src/` as baseline; Step 5 and impl-plan cover only the delta - Accepted.
 - DRV-06: defer the JWT storage fix; accepted as residual risk.
 - OQ-6: take the default (client-side check-out hint; server 400 authoritative).
-- OQ-7: leave Draft stories S-2, S-9, S-10 uncreated in Jira.
+- OQ-7: leave Draft stories S-2, S-9, S-10 uncreated in Jira. Superseded 2026-12-21: stories created in Jira 2026-12-16 as QWAC-10, QWAC-17, QWAC-18.
 - Residual risks listed above are accepted by the human.
 
 No High findings. Note for Step 4: DRV-22 (Med) was newly corrected in this version and is not yet a human-decided item; it is carried into the impl-plan delta as a defect against FR-2. Human approval of version 1.3.0 as a whole (including DRV-22 and the DRV-20 correction) is not recorded here.
