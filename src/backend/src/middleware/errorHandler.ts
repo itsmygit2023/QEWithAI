@@ -9,11 +9,11 @@ interface HttpError extends Error {
  * else gives a generic 500. Only the message is logged and no stack trace is ever sent to the client.
  */
 export function errorHandler(err: HttpError, _req: Request, res: Response, _next: NextFunction): void {
-  if (err.type === 'entity.parse.failed') {
+  if (err?.type === 'entity.parse.failed') {
     res.status(400).json({ error: 'Malformed JSON body' });
     return;
   }
-  if (err.type === 'entity.too.large') {
+  if (err?.type === 'entity.too.large') {
     res.status(413).json({ error: 'Request body too large' });
     return;
   }
