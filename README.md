@@ -129,7 +129,7 @@ Each step has one skill (slash command) and one subagent, and writes one artifac
 | 8 | Pull request | `/create-pr` | `pr-author` | PR + `CHANGELOG.md` entry |
 
 - `/orchestrate` runs Step 0 and Steps 1-8 with routing, evaluation gates and retries.
-- `/pipeline-status` shows per-step status, retries, approvals and the next step, read from `docs/pipeline-state.json` (written only by `.claude/scripts/pipeline-state.ps1`).
+- `/pipeline-status` shows per-step status, retries, approvals, blockers and the next step, read from `docs/pipeline-state.json` and `docs/stories/<KEY>/pipeline-state.json` (written only by `.claude/scripts/pipeline-state.ps1`). Use `-Story QWAC-n` to track a user story separately, and `-Status blocked -BlockedOn "<who>"` when a story waits on a reviewer/BA.
 - `/reset-pipeline` is the human-only recovery command after the circuit breaker opens (3 consecutive step failures).
 - `/eval [step]` scores any artifact (accuracy, precision, recall, relevance, completeness); reports go to `docs/evals/`.
 - The `orchestrator` and `eval-agent` agents route and evaluate; they don't own a step.

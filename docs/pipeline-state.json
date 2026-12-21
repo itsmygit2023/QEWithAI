@@ -1,7 +1,7 @@
 {
-    "schema_version":  1,
+    "schema_version":  2,
     "trace_id":  "run-travel-booking-20261217",
-    "updated_at":  "2026-12-17T07:43:37Z",
+    "updated_at":  "2026-12-21T07:03:27Z",
     "current_step":  0,
     "steps":  [
                   {
@@ -14,7 +14,9 @@
                       "approved_at":  null,
                       "commit":  null,
                       "note":  "Artifact found at init; approval was not recorded.",
-                      "updated_at":  "2026-12-17T07:43:37Z"
+                      "updated_at":  "2026-12-17T07:43:37Z",
+                      "blocked_on":  null,
+                      "blocked_since":  null
                   },
                   {
                       "step":  1,
@@ -26,7 +28,9 @@
                       "approved_at":  null,
                       "commit":  null,
                       "note":  "Artifact found at init; approval was not recorded.",
-                      "updated_at":  "2026-12-17T07:43:37Z"
+                      "updated_at":  "2026-12-17T07:43:37Z",
+                      "blocked_on":  null,
+                      "blocked_since":  null
                   },
                   {
                       "step":  2,
@@ -38,7 +42,9 @@
                       "approved_at":  null,
                       "commit":  null,
                       "note":  "Artifact found at init; approval was not recorded.",
-                      "updated_at":  "2026-12-17T07:43:37Z"
+                      "updated_at":  "2026-12-17T07:43:37Z",
+                      "blocked_on":  null,
+                      "blocked_since":  null
                   },
                   {
                       "step":  3,
@@ -50,7 +56,9 @@
                       "approved_at":  null,
                       "commit":  null,
                       "note":  "Artifact found at init; approval was not recorded.",
-                      "updated_at":  "2026-12-17T07:43:37Z"
+                      "updated_at":  "2026-12-17T07:43:37Z",
+                      "blocked_on":  null,
+                      "blocked_since":  null
                   },
                   {
                       "step":  4,
@@ -62,7 +70,9 @@
                       "approved_at":  null,
                       "commit":  null,
                       "note":  "Artifact found at init; approval was not recorded.",
-                      "updated_at":  "2026-12-17T07:43:37Z"
+                      "updated_at":  "2026-12-17T07:43:37Z",
+                      "blocked_on":  null,
+                      "blocked_since":  null
                   },
                   {
                       "step":  5,
@@ -74,7 +84,9 @@
                       "approved_at":  null,
                       "commit":  null,
                       "note":  "Artifact found at init; approval was not recorded.",
-                      "updated_at":  "2026-12-17T07:43:37Z"
+                      "updated_at":  "2026-12-17T07:43:37Z",
+                      "blocked_on":  null,
+                      "blocked_since":  null
                   },
                   {
                       "step":  6,
@@ -86,7 +98,9 @@
                       "approved_at":  null,
                       "commit":  null,
                       "note":  "Artifact found at init; approval was not recorded.",
-                      "updated_at":  "2026-12-17T07:43:37Z"
+                      "updated_at":  "2026-12-17T07:43:37Z",
+                      "blocked_on":  null,
+                      "blocked_since":  null
                   },
                   {
                       "step":  7,
@@ -98,7 +112,9 @@
                       "approved_at":  null,
                       "commit":  null,
                       "note":  "Artifact found at init; approval was not recorded.",
-                      "updated_at":  "2026-12-17T07:43:37Z"
+                      "updated_at":  "2026-12-17T07:43:37Z",
+                      "blocked_on":  null,
+                      "blocked_since":  null
                   },
                   {
                       "step":  8,
@@ -110,7 +126,9 @@
                       "approved_at":  null,
                       "commit":  null,
                       "note":  "Artifact found at init; approval was not recorded.",
-                      "updated_at":  "2026-12-17T07:43:37Z"
+                      "updated_at":  "2026-12-17T07:43:37Z",
+                      "blocked_on":  null,
+                      "blocked_since":  null
                   }
               ]
 }

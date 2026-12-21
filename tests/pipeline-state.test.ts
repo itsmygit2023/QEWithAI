@@ -1,0 +1,138 @@
+import { spawnSync } from 'node:child_process';
+import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+
+// Each case spawns PowerShell several times (~0.5s each), so the 5s default is too tight.
+vi.setConfig({ testTimeout: 30000 });
+
+const SCRIPT_SRC = path.resolve(import.meta.dirname, '../.claude/scripts/pipeline-state.ps1');
+const SHELL = process.platform === 'win32' ? 'powershell' : 'pwsh';
+const shellAvailable = spawnSync(SHELL, ['-NoProfile', '-Command', '1']).status === 0;
+
+let root: string;
+
+// The script cd's to the repo root derived from its own location, so run a copy inside a temp tree.
+beforeEach(() => {
+  root = mkdtempSync(path.join(tmpdir(), 'pipeline-state-'));
+  mkdirSync(path.join(root, '.claude/scripts'), { recursive: true });
+  mkdirSync(path.join(root, 'docs'), { recursive: true });
+  copyFileSync(SCRIPT_SRC, path.join(root, '.claude/scripts/pipeline-state.ps1'));
+});
+afterEach(() => rmSync(root, { recursive: true, force: true }));
+
+function run(...args: string[]) {
+  const script = path.join(root, '.claude/scripts/pipeline-state.ps1');
+  const r = spawnSync(SHELL, ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', script, ...args], { encoding: 'utf8' });
+  return { code: r.status, out: r.stdout, err: r.stderr };
+}
+
+const storyFile = (key: string) => path.join(root, 'docs/stories', key, 'pipeline-state.json');
+const readState = (file: string): State => JSON.parse(readFileSync(file, 'utf8'));
+type Step = { step: number; status: string; artifact: string; note: string | null; retry_count: number; blocked_on: string | null; blocked_since: string | null };
+type State = { schema_version: number; story?: string; trace_id: string; steps: Step[] };
+const stepOf = (state: State, n: number) => state.steps.find((s) => s.step === n) as Step;
+
+describe.skipIf(!shellAvailable)('pipeline-state.ps1 - per-story pipelines', () => {
+  it('init -Story creates an isolated Steps 1-8 state with story-scoped doc paths', () => {
+    expect(run('init', '-Story', 'QWAC-1').code).toBe(0);
+    const state = readState(storyFile('QWAC-1'));
+    expect(state.schema_version).toBe(2);
+    expect(state.story).toBe('QWAC-1');
+    expect(state.trace_id).toMatch(/^run-QWAC-1-\d{8}$/);
+    expect(state.steps.map((s) => s.step)).toEqual([1, 2, 3, 4, 5, 6, 7, 8]);
+    expect(stepOf(state, 1).artifact).toBe('docs/stories/QWAC-1/requirements.md');
+    expect(state.steps.every((s) => s.status === 'pending')).toBe(true);
+    expect(existsSync(path.join(root, 'docs/pipeline-state.json'))).toBe(false);
+  });
+
+  it('a blocked story does not stop another story from starting Step 1', () => {
+    run('init', '-Story', 'QWAC-1');
+    run('init', '-Story', 'QWAC-2');
+    run('set', '-Story', 'QWAC-1', '-Step', '1', '-Status', 'in_progress');
+    const blocked = run('set', '-Story', 'QWAC-1', '-Step', '1', '-Status', 'blocked', '-BlockedOn', 'BA Priya', '-Note', 'Clarify guest checkout');
+    expect(blocked.code).toBe(0);
+
+    expect(run('set', '-Story', 'QWAC-2', '-Step', '1', '-Status', 'in_progress').code).toBe(0);
+    expect(stepOf(readState(storyFile('QWAC-2')), 1).status).toBe('in_progress');
+    const s1 = stepOf(readState(storyFile('QWAC-1')), 1);
+    expect(s1.status).toBe('blocked');
+    expect(s1.blocked_on).toBe('BA Priya');
+    expect(s1.blocked_since).toMatch(/^\d{4}-\d{2}-\d{2}T/);
+    expect(s1.note).toBe('Clarify guest checkout');
+  });
+
+  it('a blocked step still gates later steps of the same story (R-05)', () => {
+    run('init', '-Story', 'QWAC-1');
+    run('set', '-Story', 'QWAC-1', '-Step', '1', '-Status', 'in_progress');
+    run('set', '-Story', 'QWAC-1', '-Step', '1', '-Status', 'blocked', '-BlockedOn', 'BA');
+    const r = run('set', '-Story', 'QWAC-1', '-Step', '2', '-Status', 'in_progress');
+    expect(r.code).not.toBe(0);
+    expect(r.err).toContain('R-05');
+  });
+
+  it('blocking requires -BlockedOn, and resuming clears the blocker fields', () => {
+    run('init', '-Story', 'QWAC-1');
+    run('set', '-Story', 'QWAC-1', '-Step', '1', '-Status', 'in_progress');
+    const missing = run('set', '-Story', 'QWAC-1', '-Step', '1', '-Status', 'blocked');
+    expect(missing.code).not.toBe(0);
+    expect(missing.err).toContain('-BlockedOn');
+
+    run('set', '-Story', 'QWAC-1', '-Step', '1', '-Status', 'blocked', '-BlockedOn', 'BA');
+    run('set', '-Story', 'QWAC-1', '-Step', '1', '-Status', 'in_progress');
+    const s1 = stepOf(readState(storyFile('QWAC-1')), 1);
+    expect(s1.status).toBe('in_progress');
+    expect(s1.blocked_on).toBeNull();
+    expect(s1.blocked_since).toBeNull();
+  });
+
+  it('rejects invalid story keys and Step 0 inside a story', () => {
+    const bad = run('init', '-Story', '../evil');
+    expect(bad.code).not.toBe(0);
+    expect(bad.err).toContain('invalid -Story');
+    run('init', '-Story', 'QWAC-1');
+    const step0 = run('set', '-Story', 'QWAC-1', '-Step', '0', '-Status', 'skipped');
+    expect(step0.code).not.toBe(0);
+    expect(step0.err).toContain('unknown step');
+  });
+
+  it('stories lists every story with its current step and blocker', () => {
+    run('init', '-Story', 'QWAC-1');
+    run('init', '-Story', 'QWAC-2');
+    run('set', '-Story', 'QWAC-1', '-Step', '1', '-Status', 'in_progress');
+    run('set', '-Story', 'QWAC-1', '-Step', '1', '-Status', 'blocked', '-BlockedOn', 'BA Priya');
+    const { out } = run('stories');
+    expect(out).toMatch(/QWAC-1\s+Step 1 Requirements\s+blocked\s+\(blocked on BA Priya/);
+    expect(out).toMatch(/QWAC-2\s+Step 1 Requirements\s+pending/);
+  });
+});
+
+describe.skipIf(!shellAvailable)('pipeline-state.ps1 - project pipeline (legacy scope)', () => {
+  it('still runs Steps 0-8 without -Story and persists -Note', () => {
+    run('init');
+    const state = readState(path.join(root, 'docs/pipeline-state.json'));
+    expect(state.steps).toHaveLength(9);
+    expect(state.story).toBeUndefined();
+    run('set', '-Step', '0', '-Status', 'skipped', '-Note', 'Human skipped Step 0');
+    expect(stepOf(readState(path.join(root, 'docs/pipeline-state.json')), 0).note).toBe('Human skipped Step 0');
+  });
+
+  it('init upgrades a schema v1 file to v2 without losing step data', () => {
+    const v1 = {
+      schema_version: 1, trace_id: 't', updated_at: 'x', current_step: 0,
+      steps: [{ step: 0, name: 'Jira stories', agent: 'jira-story-writer', artifact: 'docs/jira-stories.md',
+        status: 'unverified', retry_count: 2, approved_at: null, commit: null, note: 'n', updated_at: 'x' }],
+    };
+    const file = path.join(root, 'docs/pipeline-state.json');
+    writeFileSync(file, JSON.stringify(v1));
+    expect(run('init').code).toBe(0);
+    const state = readState(file);
+    expect(state.schema_version).toBe(2);
+    expect(state.trace_id).toBe('t');
+    const s0 = stepOf(state, 0);
+    expect(s0.retry_count).toBe(2);
+    expect(s0.status).toBe('unverified');
+    expect(s0.blocked_on).toBeNull();
+  });
+});

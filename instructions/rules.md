@@ -55,7 +55,9 @@ Checked by: `eval-agent` (completeness metric), `code-reviewer` (Correctness are
 ## R-05 — Step Order Enforced
 **Steps execute in order 0 → 8. No step starts before its gate artifact exists and is
 human-approved.** No step is skipped, reordered, or merged with another. Only Step 0 may be
-skipped, and only by explicit human choice.
+skipped, and only by explicit human choice. Order applies **within one story**: independent user
+stories (`-Story <KEY>` pipelines) may be at different steps; a story's blocked step still gates
+that story's later steps.
 
 Applies to: orchestrator.
 Enforced by: `check-step-artifacts.ps1` (Stop hook).

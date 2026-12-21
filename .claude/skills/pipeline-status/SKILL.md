@@ -13,11 +13,13 @@ Read-only view of the pipeline state kept by `.claude/scripts/pipeline-state.ps1
 1. Run `powershell -NoProfile -ExecutionPolicy Bypass -File .claude/scripts/pipeline-state.ps1 show`.
 2. If it reports no state file, tell the human and suggest `/orchestrate` (its pre-flight runs `init`).
    Do not create the file yourself.
-3. Print the table. Then add one line per step that needs attention:
+3. Run `... pipeline-state.ps1 stories`. For each story listed, also run `show -Story <KEY>`.
+4. Print the tables. Then add one line per step that needs attention:
    - `unverified`: an artifact exists but no approval was recorded; the human must confirm or re-run it.
    - `awaiting_approval`: the human owes a decision.
+   - `blocked`: who it is blocked on, since when, and the question from the note.
    - `failed`: show `retry_count` and the note.
-4. Cross-check the log: if `docs/traces/pipeline.log` has an unresolved `CIRCUIT_OPEN`, say so
+5. Cross-check the log: if `docs/traces/pipeline.log` has an unresolved `CIRCUIT_OPEN`, say so
    and point to `/reset-pipeline`.
 
 ## Rules

@@ -4,7 +4,8 @@ Set-Location (Split-Path (Split-Path $PSScriptRoot -Parent) -Parent)
 # Prefer the recorded pipeline state (approvals, retries); fall back to artifact presence.
 if (Test-Path 'docs/pipeline-state.json') {
     $report = & "$PSScriptRoot/../scripts/pipeline-state.ps1" show
-    [Console]::Error.WriteLine("SDLC progress:`n" + ($report -join "`n"))
+    $stories = & "$PSScriptRoot/../scripts/pipeline-state.ps1" stories
+    [Console]::Error.WriteLine("SDLC progress:`n" + ($report -join "`n") + "`nStories:`n" + ($stories -join "`n"))
     exit 0
 }
 $steps = [ordered]@{

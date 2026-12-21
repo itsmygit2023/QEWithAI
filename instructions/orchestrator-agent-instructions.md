@@ -86,6 +86,14 @@ All pipeline state changes go through `.claude/scripts/pipeline-state.ps1` (neve
 | Human explicitly approves | `approved` (then commit; record `-Commit <sha>`) |
 | Subagent failure or eval still failing after retry | `failed` (retry re-enters `in_progress`) |
 | Human explicitly skips Step 0 (from `pending`/`unverified`) | `skipped` |
+| Work paused on an outside answer (reviewer/BA clarification) | `blocked` with `-BlockedOn "<who>"` and the question in `-Note`; resume with `in_progress` (or `awaiting_approval`) when answered |
+
+**Per-story pipelines.** Add `-Story <KEY>` (e.g. `QWAC-1`) to run Steps 1-8 for one user story;
+its state lives in `docs/stories/<KEY>/pipeline-state.json`. Step order (R-05) and reopen cascades
+apply within one story only, so a `blocked` story does not hold up another one. Use
+`pipeline-state.ps1 stories` to list every story pipeline. Only start a second story when the human
+confirms it has no dependency on the blocked one. Without `-Story`, the script manages the
+project-level Steps 0-8 file as before. Story-scoped artifact paths for the agents arrive in a later phase.
 
 The script rejects invalid transitions and out-of-order starts (R-05). Only record `approved`
 after an explicit human approval (R-03); the script records approvals, it does not grant them.
