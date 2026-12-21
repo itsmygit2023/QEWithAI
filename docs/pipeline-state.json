@@ -1,8 +1,8 @@
 {
     "schema_version":  2,
     "trace_id":  "run-travel-booking-20261217",
-    "updated_at":  "2026-12-21T07:59:41Z",
-    "current_step":  4,
+    "updated_at":  "2026-12-21T08:04:53Z",
+    "current_step":  5,
     "steps":  [
                   {
                       "step":  0,
@@ -65,12 +65,12 @@
                       "name":  "Implementation plan",
                       "agent":  "impl-planner",
                       "artifact":  "docs/impl-plan.md",
-                      "status":  "unverified",
+                      "status":  "approved",
                       "retry_count":  0,
-                      "approved_at":  null,
-                      "commit":  null,
-                      "note":  "Artifact found at init; approval was not recorded.",
-                      "updated_at":  "2026-12-17T07:43:37Z",
+                      "approved_at":  "2026-12-21T08:04:53Z",
+                      "commit":  "30c7b3c",
+                      "note":  "Approved by human; eval PASS.",
+                      "updated_at":  "2026-12-21T08:04:53Z",
                       "blocked_on":  null,
                       "blocked_since":  null
                   },
