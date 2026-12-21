@@ -1,13 +1,14 @@
-<!-- agent: impl-planner | version: 2026-12-11 | step: 4 | trace: run-travel-booking-20261211 -->
+<!-- agent: impl-planner | version: 2026-12-21 | step: 4 | trace: run-travel-booking-20261217 -->
 # Implementation Plan: Travel Booking App
 
-**Version:** 2.1.0
-**Traces to:** docs/design-review.md (v1.3.0), docs/architecture.md (v1.4.0), docs/requirements.md (v1.3.0)
+**Version:** 2.2.0
+**Traces to:** docs/design-review.md (v1.4.0), docs/architecture.md (v1.5.0), docs/requirements.md (v1.4.0)
 
 ## Revision History
 
 | Version | Date | Change |
 |---------|------|--------|
+| 2.2.0 | 2026-12-21 | Jira traceability refresh only; deleted keys QWAC-1..8 replaced by QWAC-9..19; Draft-story notes removed; no task changed |
 | 2.1.0 | 2026-12-11 | Added T-33 (Open, P1) per human decision: after T-26 removed the FR-2 date fallback, popular-route links (`PopularRoutes.tsx:20`, `departure_date = isoDateFromToday(7)`, about 2026-12-18) return no results because seed flights read in `seed.ts` are dated 2027-02-15 to 2027-02-22 (first 30 matches inspected; full date coverage Not Found). Traces to FR-2 (QWAC-2), OQ-5, DRV-22. No parallel group (see Parallel Group Summary). T-25, T-26, T-27, T-30 already Done; no status change. No other task changed. |
 | 2.0.0 | 2026-12-11 | Re-plan as delta against existing `src/` (DRV-10, human decision 2026-12-11). T-01 to T-20 kept with IDs and marked Existing (baseline; not re-planned, content not re-verified). T-21 to T-24 kept and reconciled: T-21 narrowed to an audit and test gap-fill; T-22 and T-23 narrowed to missing-test gap-fill; T-24 re-scoped to depend on the new `lib/respond.ts` tasks. New: T-25 to T-32. Retired: none. Table now uses the full R-13 column set (Component, Requirements, Jira story, Size, Status). Parallel groups re-labelled (A to E closed as Existing; F re-scoped; G, H added). Added DRV, FR/NFR and Jira coverage tables. Triggered by Step 4 eval recall 0.64 vs 0.90. |
 | 1.0.0 | 2026-12-07 | Initial greenfield plan (T-01 to T-24). |
@@ -18,13 +19,13 @@
 - Statuses: `Existing` = present in `src/` at design-review time (behaviour not re-verified beyond the design review's stated basis); `Open` = to be done in Step 5.
 - Size is given only for Open tasks; sizes for Existing tasks are `-` (no estimate invented).
 - Every task includes its own tests. No production code is written in this step.
-- Deferred, not planned: DRV-06 (JWT storage fix), field-level error arrays (DRV-08 part), DRV-11 to DRV-14, optional seed guard (DRV-20), creating Draft stories S-2, S-9, S-10.
+- Deferred, not planned: DRV-06 (JWT storage fix), field-level error arrays (DRV-08 part), DRV-11 to DRV-14, optional seed guard (DRV-20).
 
 ---
 
 ## Task List
 
-Jira: QWAC-1 register, QWAC-2 flight search, QWAC-3 hotel search, QWAC-4/5 result details, QWAC-6/7 sort/filter, QWAC-8 accessibility.
+Jira: QWAC-9 register, QWAC-10 login, QWAC-11 flight search, QWAC-12 hotel search, QWAC-13/14 result details, QWAC-15/16 sort/filter, QWAC-17 performance, QWAC-18 security, QWAC-19 accessibility.
 
 ### Baseline (Existing, do not re-plan)
 
@@ -32,42 +33,42 @@ Jira: QWAC-1 register, QWAC-2 flight search, QWAC-3 hotel search, QWAC-4/5 resul
 |----|------|-----------|----------------------|-----------|-----------|----------|------|--------|----------------|
 | T-01 | Backend scaffold (package.json, tsconfig, `config.ts`) | `src/backend` | NFR-2 | Not Found | - | P0 | - | Existing | - |
 | T-02 | Backend shared types (User, Flight, Hotel, JwtPayload) | `types.ts` | FR-1 to FR-5 | Not Found | T-01 | P0 | - | Existing | - |
-| T-03 | Seed data and airports | `data/seed.ts`, `data/airports.ts` | FR-2, FR-3, FR-4 | QWAC-2, QWAC-3 | T-02 | P0 | - | Existing | - |
+| T-03 | Seed data and airports | `data/seed.ts`, `data/airports.ts` | FR-2, FR-3, FR-4 | QWAC-11, QWAC-12 | T-02 | P0 | - | Existing | - |
 | T-04 | JWT middleware and `signToken` | `middleware/auth.ts` | NFR-2 | Not Found | T-02 | P0 | - | Existing | - |
-| T-05 | Auth routes (register, login), rate limit | `routes/auth.ts`, `middleware/rateLimit.ts` | FR-1, NFR-2 | QWAC-1 | T-04 | P0 | - | Existing | - |
-| T-06 | Flight search route, service, filters | `routes/flights.ts`, `services/flightSearch.ts` | FR-2, FR-5 | QWAC-2, QWAC-6 | T-03 | P0 | - | Existing (FR-2 fallback defect, see T-26) | - |
-| T-07 | Hotel search route, service, filters | `routes/hotels.ts`, `services/hotelSearch.ts` | FR-3, FR-5 | QWAC-3, QWAC-7 | T-03 | P0 | - | Existing | - |
+| T-05 | Auth routes (register, login), rate limit | `routes/auth.ts`, `middleware/rateLimit.ts` | FR-1, NFR-2 | QWAC-9, QWAC-10 | T-04 | P0 | - | Existing | - |
+| T-06 | Flight search route, service, filters | `routes/flights.ts`, `services/flightSearch.ts` | FR-2, FR-5 | QWAC-11, QWAC-15 | T-03 | P0 | - | Existing (FR-2 fallback defect, see T-26) | - |
+| T-07 | Hotel search route, service, filters | `routes/hotels.ts`, `services/hotelSearch.ts` | FR-3, FR-5 | QWAC-12, QWAC-16 | T-03 | P0 | - | Existing | - |
 | T-08 | App assembly, CORS, health, error handler, asyncHandler | `app.ts`, `index.ts`, `middleware/errorHandler.ts` | NFR-1, NFR-5 | Not Found | T-05, T-06, T-07 | P0 | - | Existing | - |
 | T-09 | Frontend scaffold (Vite, Tailwind, tsconfig) | `src/frontend` | - | Not Found | - | P0 | - | Existing | - |
 | T-10 | Frontend types and API client, session | `types.ts`, `api/index.ts`, `auth/session.ts` | FR-1 to FR-5 | Not Found | T-09 | P0 | - | Existing | - |
-| T-11 | Header | `Header.tsx` | FR-1 | QWAC-1 | T-10 | P0 | - | Existing | - |
-| T-12 | Home and search forms | `Home.tsx`, `FlightSearchForm.tsx`, `HotelSearchForm.tsx` | FR-2, FR-3 | QWAC-2, QWAC-3 | T-11 | P0 | - | Existing | - |
-| T-13 | FlightCard, HotelCard | `FlightCard.tsx`, `HotelCard.tsx` | FR-4 | QWAC-4, QWAC-5 | T-10 | P0 | - | Existing | - |
-| T-14 | SortFilter | `SortFilter.tsx` | FR-5 | QWAC-6, QWAC-7 | T-10 | P1 | - | Existing | - |
-| T-15 | FlightResults page | `FlightResults.tsx`, `ResultsLayout.tsx` | FR-2, FR-4, FR-5 | QWAC-2, QWAC-4, QWAC-6 | T-13, T-14 | P0 | - | Existing | - |
-| T-16 | HotelResults page | `HotelResults.tsx` | FR-3, FR-4, FR-5 | QWAC-3, QWAC-5, QWAC-7 | T-13, T-14 | P0 | - | Existing | - |
-| T-17 | Auth page | `Auth.tsx` | FR-1 | QWAC-1 | T-11 | P0 | - | Existing | - |
+| T-11 | Header | `Header.tsx` | FR-1 | QWAC-9 | T-10 | P0 | - | Existing | - |
+| T-12 | Home and search forms | `Home.tsx`, `FlightSearchForm.tsx`, `HotelSearchForm.tsx` | FR-2, FR-3 | QWAC-11, QWAC-12 | T-11 | P0 | - | Existing | - |
+| T-13 | FlightCard, HotelCard | `FlightCard.tsx`, `HotelCard.tsx` | FR-4 | QWAC-13, QWAC-14 | T-10 | P0 | - | Existing | - |
+| T-14 | SortFilter | `SortFilter.tsx` | FR-5 | QWAC-15, QWAC-16 | T-10 | P1 | - | Existing | - |
+| T-15 | FlightResults page | `FlightResults.tsx`, `ResultsLayout.tsx` | FR-2, FR-4, FR-5 | QWAC-11, QWAC-13, QWAC-15 | T-13, T-14 | P0 | - | Existing | - |
+| T-16 | HotelResults page | `HotelResults.tsx` | FR-3, FR-4, FR-5 | QWAC-12, QWAC-14, QWAC-16 | T-13, T-14 | P0 | - | Existing | - |
+| T-17 | Auth page | `Auth.tsx` | FR-1 | QWAC-9 | T-11 | P0 | - | Existing | - |
 | T-18 | App routing | `App` routing (React Router) | FR-2, FR-3 | Not Found | T-12, T-15, T-16, T-17 | P0 | - | Existing | - |
-| T-19 | Backend auth route tests | `src/backend/tests` | FR-1 | QWAC-1 | T-05, T-08 | P0 | - | Existing (coverage extent Not Found) | - |
-| T-20 | Backend search route tests | `src/backend/tests` | FR-2, FR-3 | QWAC-2, QWAC-3 | T-06, T-07 | P0 | - | Existing (coverage extent Not Found) | - |
+| T-19 | Backend auth route tests | `src/backend/tests` | FR-1 | QWAC-9 | T-05, T-08 | P0 | - | Existing (coverage extent Not Found) | - |
+| T-20 | Backend search route tests | `src/backend/tests` | FR-2, FR-3 | QWAC-11, QWAC-12 | T-06, T-07 | P0 | - | Existing (coverage extent Not Found) | - |
 
 ### Delta (Open, Step 5)
 
 | ID | Task | Component | Requirements covered | Jira story | Depends on | Priority | Size | Status | Parallel group |
 |----|------|-----------|----------------------|-----------|-----------|----------|------|--------|----------------|
 | T-25 | Create `lib/respond.ts`: map nullish fields to literal `Not Found`; build result envelope and empty-result guidance message. Unit tests (DRV-07, R-11) | `lib/respond.ts` | NFR-6, NFR-5, FR-2, FR-3 | Not Found | T-02 | P0 | M | Done | parallel-group-G |
-| T-26 | Remove "keep all dates" fallback in `searchFlights`; zero-result date search returns empty list. Regression test with a non-matching `departure_date` (DRV-22, OQ-5, R-6) | `services/flightSearch.ts`, `routes/flights.ts` | FR-2 | QWAC-2 | T-06 | P0 | S | Done | parallel-group-G |
-| T-27 | Extract registration/login validation from `routes/auth.ts` into `utils/validation.ts`; keep single `{error}` message shape. Valid/invalid case tests (DRV-08, D-4, R-12) | `utils/validation.ts`, `routes/auth.ts` | FR-1, NFR-2 | QWAC-1 | T-05 | P1 | M | Done | parallel-group-G |
-| T-30 | Client-side hint preventing check-out on or before check-in in hotel form; server 400 stays authoritative. Component test (OQ-6, R-7) | `HotelSearchForm.tsx` / `Home.tsx` | FR-3, NFR-3 | QWAC-3 | T-12 | P2 | S | Done | parallel-group-G |
-| T-28 | Wire `lib/respond.ts` into flights and hotels routes: envelope, empty-result messages (flights message suggests changing dates), `Not Found` mapping. Route tests (DRV-07, FR-2, FR-3) | `routes/flights.ts`, `routes/hotels.ts` | NFR-6, FR-2, FR-3, NFR-5 | QWAC-2, QWAC-3 | T-25, T-26 | P0 | M | Open | parallel-group-H |
-| T-29 | Wire `lib/respond.ts` into `routes/auth.ts` using validation from T-27; assert no `password_hash` in any response (DRV-07, NFR-4 regression) | `routes/auth.ts` | NFR-6, NFR-4, FR-1 | QWAC-1 | T-25, T-27 | P1 | S | Open | parallel-group-H |
-| T-31 | Handler timing test: flight and hotel search against seed under 2 s (95% over repeated calls); page-load stays manual (DRV-21, DRV-03, R-1) | `src/backend/tests` | NFR-1 | QWAC-2 | T-26 | P1 | S | Open | parallel-group-H |
-| T-21 | (Reconciled) Run axe-core audit over Home, Auth, results pages, cards, SortFilter, Header; confirm what existing `a11y.test.tsx` covers; add jest-axe/testing-library tests for gaps; fix violations found (DRV-04, R-2) | `src/frontend` pages and components, `a11y.test.tsx` | NFR-3 | QWAC-8 | T-13, T-14, T-17 | P1 | M | Open | parallel-group-F |
+| T-26 | Remove "keep all dates" fallback in `searchFlights`; zero-result date search returns empty list. Regression test with a non-matching `departure_date` (DRV-22, OQ-5, R-6) | `services/flightSearch.ts`, `routes/flights.ts` | FR-2 | QWAC-11 | T-06 | P0 | S | Done | parallel-group-G |
+| T-27 | Extract registration/login validation from `routes/auth.ts` into `utils/validation.ts`; keep single `{error}` message shape. Valid/invalid case tests (DRV-08, D-4, R-12) | `utils/validation.ts`, `routes/auth.ts` | FR-1, NFR-2 | QWAC-9, QWAC-10, QWAC-18 | T-05 | P1 | M | Done | parallel-group-G |
+| T-30 | Client-side hint preventing check-out on or before check-in in hotel form; server 400 stays authoritative. Component test (OQ-6, R-7) | `HotelSearchForm.tsx` / `Home.tsx` | FR-3, NFR-3 | QWAC-12 | T-12 | P2 | S | Done | parallel-group-G |
+| T-28 | Wire `lib/respond.ts` into flights and hotels routes: envelope, empty-result messages (flights message suggests changing dates), `Not Found` mapping. Route tests (DRV-07, FR-2, FR-3) | `routes/flights.ts`, `routes/hotels.ts` | NFR-6, FR-2, FR-3, NFR-5 | QWAC-11, QWAC-12 | T-25, T-26 | P0 | M | Open | parallel-group-H |
+| T-29 | Wire `lib/respond.ts` into `routes/auth.ts` using validation from T-27; assert no `password_hash` in any response (DRV-07, NFR-4 regression) | `routes/auth.ts` | NFR-6, NFR-4, FR-1 | QWAC-9, QWAC-10, QWAC-18 | T-25, T-27 | P1 | S | Open | parallel-group-H |
+| T-31 | Handler timing test: flight and hotel search against seed under 2 s (95% over repeated calls); page-load stays manual (DRV-21, DRV-03, R-1) | `src/backend/tests` | NFR-1 | QWAC-11, QWAC-17 | T-26 | P1 | S | Open | parallel-group-H |
+| T-21 | (Reconciled) Run axe-core audit over Home, Auth, results pages, cards, SortFilter, Header; confirm what existing `a11y.test.tsx` covers; add jest-axe/testing-library tests for gaps; fix violations found (DRV-04, R-2) | `src/frontend` pages and components, `a11y.test.tsx` | NFR-3 | QWAC-19 | T-13, T-14, T-17 | P1 | M | Open | parallel-group-F |
 | T-22 | (Reconciled) Backend tests: no `password_hash`, JWT secret or credential field in any API response or error body; add only missing cases | `src/backend/tests` | NFR-4 | Not Found | T-05, T-06, T-07 | P1 | S | Open | parallel-group-F |
 | T-23 | (Reconciled) Backend tests: malformed JSON 400, oversize 413, unexpected error generic 500 without stack; add only missing cases; confirm `asyncHandler` forwards async errors | `src/backend/tests`, `middleware/errorHandler.ts` | NFR-5 | Not Found | T-08 | P1 | S | Open | parallel-group-F |
 | T-32 | Tests for operational endpoints `/api/health` and `/api/flights/airports`; recorded as untraced to any FR/NFR (DRV-09). No production change | `src/backend/tests` | Not Found (untraced, DRV-09) | Not Found | T-08 | P2 | S | Open | parallel-group-F |
 | T-24 | (Reconciled, re-scoped) `Not Found` sentinel and empty-result tests across layers: backend empty flights/hotels (200, not 404), unknown route `{error:'Not Found'}`, frontend cards render `Not Found` values as-is and empty/error states show messages | `src/backend/tests`, `FlightCard.tsx`, `HotelCard.tsx`, `FlightResults.tsx`, `HotelResults.tsx` | NFR-6, NFR-5, FR-4 | Not Found | T-28, T-13 | P1 | M | Open | - |
-| T-33 | Make popular-route links return results after T-26 removed the date fallback. Options evaluated: (a) omit `departure_date` from popular-route links in `PopularRoutes.tsx`; the backend already treats the date as optional (`optionalIsoDate` in `routes/flights.ts`), so no backend change; (b) re-date seed flights in `seed.ts` (currently 2027-02-15 to 2027-02-22) to a rolling window, which edits shared seed data used by existing tests (T-19, T-20, T-31) and needs a date helper in the backend. Chosen: (a), least risky (one frontend component, no shared data or backend contract change). Test: component test that clicking each popular route navigates to `/flights` with origin, destination and passengers and no `departure_date`; plus a backend route test that an origin/destination search without a date returns seed results (OQ-5, DRV-22) | `src/frontend/src/components/PopularRoutes.tsx` (+ its test), `src/backend/tests` (test only) | FR-2 | QWAC-2 | T-26 | P1 | S | Open | - |
+| T-33 | Make popular-route links return results after T-26 removed the date fallback. Options evaluated: (a) omit `departure_date` from popular-route links in `PopularRoutes.tsx`; the backend already treats the date as optional (`optionalIsoDate` in `routes/flights.ts`), so no backend change; (b) re-date seed flights in `seed.ts` (currently 2027-02-15 to 2027-02-22) to a rolling window, which edits shared seed data used by existing tests (T-19, T-20, T-31) and needs a date helper in the backend. Chosen: (a), least risky (one frontend component, no shared data or backend contract change). Test: component test that clicking each popular route navigates to `/flights` with origin, destination and passengers and no `departure_date`; plus a backend route test that an origin/destination search without a date returns seed results (OQ-5, DRV-22) | `src/frontend/src/components/PopularRoutes.tsx` (+ its test), `src/backend/tests` (test only) | FR-2 | QWAC-11 | T-26 | P1 | S | Open | - |
 
 Dependencies reference IDs only; all Existing tasks are treated as satisfied. No cycles: Open tasks depend only on Existing tasks, or on T-25/T-26/T-27/T-28 (acyclic, in the order G, H, T-24; T-33 depends only on Done T-26).
 
@@ -168,13 +169,16 @@ Every accepted finding that needs code maps to a task.
 
 | Key | Tasks |
 |-----|-------|
-| QWAC-1 | T-05, T-11, T-17, T-19, T-27, T-29 |
-| QWAC-2 | T-03, T-06, T-12, T-15, T-20, T-26, T-28, T-31, T-33 |
-| QWAC-3 | T-03, T-07, T-12, T-16, T-28, T-30 |
-| QWAC-4 | T-13, T-15 |
-| QWAC-5 | T-13, T-16 |
-| QWAC-6 | T-06, T-14, T-15 |
-| QWAC-7 | T-07, T-14, T-16 |
-| QWAC-8 | T-21 |
+| QWAC-9 | T-05, T-11, T-17, T-19, T-27, T-29 |
+| QWAC-10 | T-05, T-27, T-29 |
+| QWAC-11 | T-03, T-06, T-12, T-15, T-20, T-26, T-28, T-31, T-33 |
+| QWAC-12 | T-03, T-07, T-12, T-16, T-20, T-28, T-30 |
+| QWAC-13 | T-13, T-15 |
+| QWAC-14 | T-13, T-16 |
+| QWAC-15 | T-06, T-14, T-15 |
+| QWAC-16 | T-07, T-14, T-16 |
+| QWAC-17 | T-31 |
+| QWAC-18 | T-27, T-29 |
+| QWAC-19 | T-21 |
 
-Created stories without a task: none. Draft stories S-2, S-9, S-10 have no key and stay uncreated; their work is covered under `Not Found` Jira entries (T-27 and T-29 for login/NFR-2, T-31 for NFR-1).
+Created stories without a task: none. NFR-4, NFR-5 and NFR-6 have no Jira stories (requirements OQ-4).
