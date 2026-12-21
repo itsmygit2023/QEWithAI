@@ -1,8 +1,8 @@
-<!-- agent: architect | version: 2026-12-11 | step: 2 | trace: run-travel-booking-20261211 -->
+<!-- agent: architect | version: 2026-12-21 | step: 2 | trace: run-travel-booking-20261217 -->
 # Architecture: Travel Booking App
 
-**Version:** 1.4.0  
-**Traces to:** docs/requirements.md (v1.3.0)
+**Version:** 1.5.0  
+**Traces to:** docs/requirements.md (v1.4.0)
 
 ---
 
@@ -223,18 +223,18 @@ The frontend shows the server message for 400/401/empty results and a generic er
 
 ## Traceability
 
-Every FR and NFR maps to at least one component. Jira keys are from requirements; draft stories (S-2, S-9, S-10) have no key.
+Every FR and NFR maps to at least one component. Jira keys are taken from the Jira column of docs/requirements.md v1.4.0.
 
 | Requirement | Description | Jira | Component(s) |
 |-------------|-------------|------|--------------|
-| FR-1 | Register and log in; server-side validation of registration; JWT on login; generic 401; logged-out search | QWAC-1 (registration); Not Found (login: S-2 Draft) | `routes/auth.ts` (inline validation), `utils/validation.ts`, `middleware/rateLimit.ts`, `Auth.tsx`, `api/index.ts`, `Header.tsx` |
-| FR-2 | Flight search; results within 2 s; empty result shows no-results message and date suggestion (OQ-5 fix) | QWAC-2 | `routes/flights.ts`, `utils/validation.ts`, `lib/respond.ts`, `data/seed.ts`, `Home.tsx`, `FlightResults.tsx` |
-| FR-3 | Hotel search by city; empty city returns 200 + empty list + guidance; invalid dates return 400 | QWAC-3 | `routes/hotels.ts`, `utils/validation.ts`, `lib/respond.ts`, `data/seed.ts`, `Home.tsx`, `HotelResults.tsx` |
-| FR-4 | Result cards show required flight and hotel fields | QWAC-4, QWAC-5 | `FlightCard.tsx`, `HotelCard.tsx`, `FlightResults.tsx`, `HotelResults.tsx`, `types.ts` |
-| FR-5 | Sort and filter (flights: price asc/desc, duration, stops, price range; hotels: price, stars, max price, free cancellation, all-selected amenities) | QWAC-6, QWAC-7 | `SortFilter.tsx`, `FlightResults.tsx`, `HotelResults.tsx`, `routes/flights.ts`, `routes/hotels.ts` |
-| NFR-1 | Search under 2 s (95%); pages under 3 s | QWAC-2 (S-9 Draft) | `routes/flights.ts`, `routes/hotels.ts`, `data/seed.ts` (small in-memory scan), `api/index.ts` (TanStack Query cache), Vite build |
-| NFR-2 | bcrypt; HTTPS only; server-side validation; JWT | QWAC-1 (S-2, S-10 Draft) | `routes/auth.ts`, `middleware/auth.ts`, `utils/validation.ts`; HTTPS is deployment-level (no component; mechanism Not Found) |
-| NFR-3 | WCAG 2.1 AA; keyboard; screen-reader labels | QWAC-8 | `Home.tsx`, `Auth.tsx`, `FlightResults.tsx`, `HotelResults.tsx`, `FlightCard.tsx`, `HotelCard.tsx`, `SortFilter.tsx`, `Header.tsx` (semantic HTML, labels, focus styles); axe-core audit |
+| FR-1 | Register and log in; server-side validation of registration; JWT on login; generic 401; logged-out search | QWAC-9, QWAC-10 | `routes/auth.ts` (inline validation), `utils/validation.ts`, `middleware/rateLimit.ts`, `Auth.tsx`, `api/index.ts`, `Header.tsx` |
+| FR-2 | Flight search; results within 2 s; empty result shows no-results message and date suggestion (OQ-5 fix) | QWAC-11 | `routes/flights.ts`, `utils/validation.ts`, `lib/respond.ts`, `data/seed.ts`, `Home.tsx`, `FlightResults.tsx` |
+| FR-3 | Hotel search by city; empty city returns 200 + empty list + guidance; invalid dates return 400 | QWAC-12 | `routes/hotels.ts`, `utils/validation.ts`, `lib/respond.ts`, `data/seed.ts`, `Home.tsx`, `HotelResults.tsx` |
+| FR-4 | Result cards show required flight and hotel fields | QWAC-13, QWAC-14 | `FlightCard.tsx`, `HotelCard.tsx`, `FlightResults.tsx`, `HotelResults.tsx`, `types.ts` |
+| FR-5 | Sort and filter (flights: price asc/desc, duration, stops, price range; hotels: price, stars, max price, free cancellation, all-selected amenities) | QWAC-15, QWAC-16 | `SortFilter.tsx`, `FlightResults.tsx`, `HotelResults.tsx`, `routes/flights.ts`, `routes/hotels.ts` |
+| NFR-1 | Search under 2 s (95%); pages under 3 s | QWAC-11, QWAC-17 | `routes/flights.ts`, `routes/hotels.ts`, `data/seed.ts` (small in-memory scan), `api/index.ts` (TanStack Query cache), Vite build |
+| NFR-2 | bcrypt; HTTPS only; server-side validation; JWT | QWAC-9, QWAC-10, QWAC-18 | `routes/auth.ts`, `middleware/auth.ts`, `utils/validation.ts`; HTTPS is deployment-level (no component; mechanism Not Found) |
+| NFR-3 | WCAG 2.1 AA; keyboard; screen-reader labels | QWAC-19 | `Home.tsx`, `Auth.tsx`, `FlightResults.tsx`, `HotelResults.tsx`, `FlightCard.tsx`, `HotelCard.tsx`, `SortFilter.tsx`, `Header.tsx` (semantic HTML, labels, focus styles); axe-core audit |
 | NFR-4 | Secrets excluded from responses, UI, logs, commits | Not Found | `routes/auth.ts` (field allow-list), `middleware/errorHandler.ts` (logs message only), `lib/respond.ts`; hooks `block-secrets.ps1`, `scan-written-secrets.ps1` |
 | NFR-5 | Graceful failures; no stack traces; clear messages | Not Found | `middleware/errorHandler.ts` (global error handler), `lib/respond.ts`, all routes, `FlightResults.tsx`, `HotelResults.tsx`, `Auth.tsx` (error states) |
 | NFR-6 | Missing data emitted as `Not Found` | Not Found | `lib/respond.ts`, `routes/flights.ts`, `routes/hotels.ts`, `routes/auth.ts`, `FlightCard.tsx`, `HotelCard.tsx` (render value as-is) |
@@ -249,7 +249,7 @@ Every FR and NFR maps to at least one component. Jira keys are from requirements
 | OQ-4 | NFR-4/5/6 apply to travel app | `lib/respond.ts`, `routes/auth.ts`, `middleware/errorHandler.ts` (see NFR-4 to NFR-6 rows) | Resolved 2026-12-10: confirmed product requirements |
 | OQ-5 | FR-2 fallback bug | `services/flightSearch.ts` (fallback present), `routes/flights.ts` | Fix designed (no fallback; empty result); not yet implemented (Step 5 delta) |
 | OQ-6 | Client-side check-out > check-in | `Home.tsx` (hint), `utils/validation.ts` (authoritative 400) | Human confirmed default 2026-12-11: client hint, server 400 authoritative |
-| OQ-7 | Draft stories S-2, S-9, S-10 without Jira keys | Traceability Jira column | Human decided 2026-12-11: remain uncreated; `Not Found`; no architecture impact |
+| OQ-7 | Draft stories S-2, S-9, S-10 without Jira keys | Traceability Jira column | Resolved 2026-12-21: stories created in Jira 2026-12-16 as QWAC-10 (S-2), QWAC-17 (S-9), QWAC-18 (S-10); no architecture impact |
 | OQ-8 | PRD PDF not verified | All | Re-verify architecture against PDF when available |
 
 ---
@@ -265,7 +265,7 @@ Every FR and NFR maps to at least one component. Jira keys are from requirements
 | R-5 | Seed load failure would crash the server at module load (no guard exists; verified `index.ts`, `app.ts`) | NFR-5 | Low | None in place; accepted (static fixture). Optional guard only if the human requests it |
 | R-6 | Flight fallback bug (OQ-5): `searchFlights` still returns all dates when none match, violating FR-2 (verified in `services/flightSearch.ts`) | FR-2 | Medium | Step 5 delta: remove fallback; regression test for zero-result date search |
 | R-7 | Hotel invalid-date requests reach API from the form (OQ-6) | FR-3 | Low | Server 400 is authoritative; optional client hint |
-| R-8 | Login and NFR-1/NFR-2 stories are Draft; traceability to Jira incomplete (OQ-7) | FR-1, NFR-1, NFR-2 | Low | Human decision on creating stories |
+| R-8 | Closed 2026-12-21: login/NFR-1/NFR-2 stories now exist as QWAC-10, QWAC-17, QWAC-18 (was OQ-7) | FR-1, NFR-1, NFR-2 | Low | Human decision on creating stories |
 | R-9 | Requirements not verified against PRD PDF (OQ-8) | All | Low | Re-verify when PDF can be rendered |
 | R-10 | HTTPS enforcement mechanism and page-load measurement method are not specified | NFR-1, NFR-2 | Low | Not Found; decide at deployment design |
 
@@ -284,3 +284,4 @@ Human decisions 2026-12-11: NFR-6 `lib/respond.ts` is implemented in Step 5 (R-1
 | 2026-12-11 | 1.2.0 | Aligned to requirements v1.3.0: added key decisions with rejected alternatives, component diagram, scan/extract/render flow, security and testing sections, Install/Test/Lint/Run commands; added `utils/validation.ts` and `lib/respond.ts`; traceability now covers FR-1 to FR-5 and NFR-1 to NFR-6 with no `Not Found` component gaps (NFR-3, NFR-4, NFR-6 now mapped), plus OQ-1 to OQ-8 mapping; risks R-6 to R-10 added | Step 2 re-run; eval recall 0.59 vs 0.85 threshold |
 | 2026-12-11 | 1.3.0 | Design review: removed unsourced "20-50 records" from D-1 (DRV-15); documented `/api/health` and `/api/flights/airports` as untraced operational endpoints (DRV-09); removed `SearchQuery` entity (DRV-16); removed "protected route" wording and corrected optional-auth claim, since search routes use no auth middleware (DRV-17); verified component table against `src/` and replaced planned `lib/validate.ts` with existing `utils/validation.ts`/`params.ts`, added services, config, rateLimit, errorHandler, asyncHandler, session and form components; `lib/respond.ts` marked planned (DRV-18, DRV-07); corrected response envelopes to `{flights}`/`{hotels}` and `{error}` (DRV-08); added OQ-4 row (DRV-19); added risks R-11 to R-16 | Step 3 design-reviewer re-run; eval recall 0.63 vs 0.80 |
 | 2026-12-11 | 1.4.0 | Applied human decisions and eval gaps: removed non-existent seed-load guard from R-5 and Error Handling, added config fail-fast row (DRV-20); NFR-4/NFR-5 traceability now cite `middleware/errorHandler.ts` instead of `index.ts`, and NFR-2 no longer cites `index.ts`; split `app.ts` / `index.ts` / `dev.ts` rows and verified `services/*` and `utils/params.ts`; recorded that the FR-2 date fallback persists in `services/flightSearch.ts` (R-6, OQ-5, DRV-22); recorded NFR-6 implement-in-Step-5 (DRV-07), baseline-delta approach (DRV-10), JWT deferral (DRV-06), OQ-6/OQ-7 decisions | Step 3 design-reviewer: human decisions + step-3 eval |
+| 2026-12-21 | 1.5.0 | Jira traceability refresh only: replaced deleted keys QWAC-1..QWAC-8 with live QWAC-9..QWAC-19 per requirements v1.4.0; removed S-2/S-9/S-10 "Draft / no key" notes (OQ-7, R-8, Traceability); no design change | Step 1 requirements v1.4.0 |

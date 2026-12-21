@@ -3,15 +3,15 @@
   "step": 2,
   "artifact": "docs/architecture.md",
   "agent": "architect",
-  "trace_id": "run-travel-booking-20261211",
-  "evaluated_at": "2026-12-11T00:00:00Z",
+  "trace_id": "run-travel-booking-20261217",
+  "evaluated_at": "2026-12-21T00:00:00Z",
   "scores": {
-    "accuracy": 0.92,
+    "accuracy": 0.95,
     "precision": 0.92,
-    "recall": 0.95,
+    "recall": 1.0,
     "relevance": 4,
     "completeness": 1.0,
-    "workflow_success": false,
+    "workflow_success": true,
     "latency_ms": null
   },
   "thresholds_met": {
@@ -22,57 +22,54 @@
     "completeness": true
   },
   "overall": "PASS",
-  "not_found_count": 6,
-  "not_found_items": ["Jira key for FR-1 login (S-2 Draft)", "Jira key NFR-4", "Jira key NFR-5", "Jira key NFR-6", "CI/CD", "HTTPS enforcement mechanism"],
-  "recommendations": []
+  "not_found_count": 5,
+  "not_found_items": ["Jira key NFR-4", "Jira key NFR-5", "Jira key NFR-6", "CI/CD", "HTTPS enforcement mechanism"],
+  "recommendations": [
+    "Reword R-8 mitigation (line 268) from 'Human decision on creating stories' to a resolution note, e.g. 'Resolved: stories created in Jira as QWAC-10, QWAC-17, QWAC-18'.",
+    "Data Flow flowchart node C (line 108) still says 'lib/validate'; the component table uses utils/validation.ts. Pre-existing, non-blocking."
+  ]
 }
 ```
 
-# Step 2 Evaluation: docs/architecture.md (v1.2.0) vs docs/requirements.md (v1.3.0)
+# Step 2 Evaluation: docs/architecture.md (v1.5.0) vs docs/requirements.md (v1.4.0)
 
-Overall: PASS (all thresholds met). This is a re-run; the prior run had recall 0.59.
+Overall: PASS (all thresholds met). This is a re-evaluation after a Jira-traceability refresh only. The previous passing eval covered v1.4.0 against requirements v1.3.0.
 
 ## Score table
 
 | Metric | Score | Threshold | Result | Evidence |
 |---|---|---|---|---|
-| Accuracy | 0.92 | 0.85 | Pass | Mappings, Jira keys (QWAC-1..8) and acceptance behaviours (generic 401, FR-3 200/400, FR-2 no fallback) match requirements. Unsupported claims are listed under Precision. |
-| Precision | 0.92 | 0.85 | Pass | Four items are not traceable to requirements (see below). The rest are relevant. |
-| Recall | 0.95 | 0.85 | Pass | 18 of 19 items covered: FR-1..5 (5/5), NFR-1..6 (6/6) and OQ-1..8 (7/8). Details below. |
-| Relevance | 4 | 4 | Pass | The artifact references traveller, flight search, hotel search, auth, and (as out of scope) booking, payment, notifications and reviews. Minor tangents: the "scan -> extract -> render" mapping borrowed from the Documentation Sync tool, and CLAUDE.md commands. |
-| Completeness | 1.00 | 0.90 | Pass | 9 of 9 required sections are present and non-empty: summary and decisions with rejected alternatives; component diagram and table; data flow diagram; technology choices; error handling; security; testing; traceability; risks and open questions. |
-| Workflow success | false | informational | n/a | This was a retry after the prior eval failure. |
-| Latency | Not Found | informational | n/a | No sent_at or completed_at data was provided. |
+| Accuracy | 0.95 | 0.85 | Pass | All Jira cells match requirements v1.4.0. Component mappings and acceptance behaviours are unchanged and consistent. One minor stale reference is listed under Precision. |
+| Precision | 0.92 | 0.85 | Pass | Content is traceable to requirements or marked as an existing-code observation. Non-blocking items: R-8 mitigation wording; "lib/validate" in the data-flow node (line 108); `/api/health` and `/api/flights/airports` are documented as untraced operational endpoints. |
+| Recall | 1.00 | 0.85 | Pass | FR-1..5 (5/5) and NFR-1..6 (6/6) are in the Traceability table (lines 230-240). OQ-1..8 (8/8) are in the mapping table (lines 246-253). OQ-4 is now present, which closes the earlier miss. |
+| Relevance | 4 | 4 | Pass | Travel actors, flight search, hotel search and auth are covered. Booking, payment and My Trips are stated as out of scope. Minor tangent: the scan/extract/render mapping. |
+| Completeness | 1.00 | 0.90 | Pass | All 7 required sections are present and non-empty: Architecture Summary (line 9), Component Diagram in Mermaid (31), Data Flow in Mermaid (105 flowchart, 120 sequence), Technology Choices (136), Error Handling (188), Traceability (224), Risks (257). Extra sections: API Contract, Data Model, Security, Testing Strategy, Revision History. |
+| Workflow success | true | informational | n/a | Step artifact passes. |
+| Latency | Not Found | informational | n/a | No timing data was provided. |
 
-## Traceability and recall check
+## Specific checks requested
 
-- **FR-1 to FR-5:** all present in the Traceability table (lines 217-221), each with its Jira key and components. FR-1 login correctly shows `Not Found` (S-2 Draft).
-- **NFR-1 to NFR-6:** all present (lines 222-227). NFR-3, NFR-4 and NFR-6 now have components. The previous gaps are closed.
-- **OQ-1, 2, 3, 5, 6, 7, 8:** all mapped (lines 233-239).
-- **OQ-4:** absent from the mapping table. It is resolved in requirements (struck through), so the impact is minimal. It is counted as one miss: 18/19 = 0.947.
-- **Jira:** QWAC-1 to QWAC-8 are all referenced. Draft stories S-2, S-9 and S-10 are correctly flagged as having no key.
-- **Not Found usage:** all six uses mark data that is missing from requirements. They are legitimate.
+1. **Jira cells vs requirements v1.4.0: all match.** I compared each row.
+   - FR-1: QWAC-9, QWAC-10
+   - FR-2: QWAC-11
+   - FR-3: QWAC-12
+   - FR-4: QWAC-13, QWAC-14
+   - FR-5: QWAC-15, QWAC-16
+   - NFR-1: QWAC-11, QWAC-17
+   - NFR-2: QWAC-9, QWAC-10, QWAC-18
+   - NFR-3: QWAC-19
+   - NFR-4, NFR-5, NFR-6: Not Found
 
-## Precision and accuracy findings (non-blocking)
-
-1. D-1 states "20-50 records meets NFR-1". The record count is not in requirements.
-2. The `GET /api/health` endpoint is not in requirements. It may be existing code, but it cannot be verified from the reference source.
-3. The `SearchQuery` entity is not required by any FR. It is marked "Not persisted", so it is dead content.
-4. The Error Handling table row "Invalid or expired JWT on a protected route" refers to a protected route. The API Contract lists none (search is optional-auth).
-5. The "Existing / Existing (extended)" labels for components cannot be verified from requirements. They were not checked against `src/`.
-
-## Other observations
-
-- The Data Flow diagram adapts the generic "source repo -> scan -> extract -> render -> output docs" flow to the travel app. This is reasonable, and the mapping is stated explicitly.
-- The agent instructions say to record Install / Test / Lint / Run commands. The "Commands" table does this. Its Build row matches CLAUDE.md.
-- The Component Diagram (Mermaid) matches the component table: validate, respond, seed, users and middleware are all present. The `Users` store has no row in the component table, but it is described in the Data Model.
+   These match requirements lines 35-39 and 71-76. Every key QWAC-9..QWAC-19 appears.
+2. **Deleted keys QWAC-1..8:** the only occurrence is the revision-history row (line 287). A grep of `QWAC-[1-8]\b` returned that one hit.
+3. **Sections and diagrams:** all required sections are present. Both diagrams are present: the component diagram, plus a data-flow flowchart and a sequence diagram.
+4. **R-13 header:** line 1 reads `<!-- agent: architect | version: 2026-12-21 | step: 2 | trace: run-travel-booking-20261217 -->`. The version is 2026-12-21 and the trace matches this run.
+5. **No invented data:** the only changed content is the Jira keys, which are taken from requirements. The OQ-7 text matches requirements line 109 (QWAC-10 = S-2, QWAC-17 = S-9, QWAC-18 = S-10). The Not Found uses are legitimate: NFR-4/5/6 have no Jira story in requirements, and CI/CD and the HTTPS mechanism are absent from requirements.
+6. **R-8 row consistency: mostly consistent, with one wording issue.**
+   - The risk text, "Closed 2026-12-21 ... stories now exist as QWAC-10, QWAC-17, QWAC-18 (was OQ-7)", agrees with OQ-7. Severity Low is acceptable for a closed risk.
+   - The mitigation cell "Human decision on creating stories" reads like an open action, not a resolution. This is a cosmetic mismatch with "Closed", not a factual error. It is non-blocking.
+   - The trailing text after the risk table still refers to R-8 only through the table, so no other contradiction exists.
 
 ## Blocking gaps
 
 None.
-
-## Recommendations (optional, non-blocking)
-
-- Remove or source the "20-50 records" claim, `/api/health` and `SearchQuery`.
-- Add a one-line OQ-4 "Resolved" row to the mapping table.
-- Fix the "protected route" wording in the error table.
