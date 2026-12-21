@@ -1,8 +1,8 @@
 {
     "schema_version":  2,
     "trace_id":  "run-travel-booking-20261217",
-    "updated_at":  "2026-12-21T07:56:32Z",
-    "current_step":  3,
+    "updated_at":  "2026-12-21T07:59:41Z",
+    "current_step":  4,
     "steps":  [
                   {
                       "step":  0,
@@ -51,12 +51,12 @@
                       "name":  "Design review",
                       "agent":  "design-reviewer",
                       "artifact":  "docs/design-review.md",
-                      "status":  "unverified",
+                      "status":  "approved",
                       "retry_count":  0,
-                      "approved_at":  null,
-                      "commit":  null,
-                      "note":  "Artifact found at init; approval was not recorded.",
-                      "updated_at":  "2026-12-17T07:43:37Z",
+                      "approved_at":  "2026-12-21T07:59:41Z",
+                      "commit":  "e78d6db",
+                      "note":  "Approved by human; eval PASS.",
+                      "updated_at":  "2026-12-21T07:59:41Z",
                       "blocked_on":  null,
                       "blocked_since":  null
                   },
