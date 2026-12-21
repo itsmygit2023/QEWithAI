@@ -1,5 +1,4 @@
 import { useNavigate } from 'react-router-dom';
-import { isoDateFromToday } from '../utils/dates';
 
 const ROUTES = [
   { from: 'New York (JFK)', to: 'Los Angeles (LAX)', price: 159 },
@@ -17,7 +16,6 @@ export default function PopularRoutes() {
     const params = new URLSearchParams({
       origin: from,
       destination: to,
-      departure_date: isoDateFromToday(7),
       passengers: '1',
     });
     navigate(`/flights?${params}`);
