@@ -19,3 +19,9 @@ docs/traces/pipeline.log
 docs/traces/pipeline-*.log
 docs/traces/metrics.jsonl
 docs/traces/budget-*.txt
+
+# Per-run runtime traces (docs/runs/<run>/traces)
+docs/runs/*/traces/pipeline.log
+docs/runs/*/traces/pipeline-*.log
+docs/runs/*/traces/metrics.jsonl
+docs/runs/*/traces/budget-*.txt
