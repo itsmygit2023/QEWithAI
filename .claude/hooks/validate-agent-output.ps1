@@ -19,14 +19,36 @@ $filePath = $filePath -replace '\\', '/'
 $filePath = $filePath -replace '^.*/ClaudeCodeCapstoneProject/', ''
 $filePath = $filePath -replace '^[A-Za-z]:/', ''
 
-# Helper: append a HOOK_BLOCKED signal to pipeline.log
+# ── Run scope: CLAUDE_RUN_ID moves the whole docs tree to docs/runs/<run>/ (see pipeline-state.ps1) ──
+$runId = $env:CLAUDE_RUN_ID
+if ($runId -and $runId -cnotmatch '^run-[0-9]{2,}$') {
+    [Console]::Error.WriteLine("Blocked (run-scope): CLAUDE_RUN_ID '$runId' is not a run id such as run-01.")
+    exit 2
+}
+$docsRoot = if ($runId) { "docs/runs/$runId" } else { 'docs' }
+$docsRootRx = [regex]::Escape($docsRoot)
+
+# Helper: append a HOOK_BLOCKED signal to the active run's pipeline.log
 function Write-HookBlocked($reason) {
     $ts = (Get-Date -Format 'yyyy-MM-ddTHH:mm:ssZ')
     $tid = if ($env:CLAUDE_TRACE_ID) { $env:CLAUDE_TRACE_ID } else { 'unknown-trace' }
     $ag  = if ($env:CLAUDE_AGENT_NAME) { $env:CLAUDE_AGENT_NAME } else { 'unknown-agent' }
     $line = "$ts`tWARN`t$tid`t$ag`tHOOK_BLOCKED`t{`"file`":`"$filePath`",`"reason`":`"$reason`"}"
-    New-Item -ItemType Directory -Path 'docs/traces' -Force | Out-Null
-    try { Add-Content -Path 'docs/traces/pipeline.log' -Value $line -Encoding UTF8 } catch {}
+    New-Item -ItemType Directory -Path "$docsRoot/traces" -Force | Out-Null
+    try { Add-Content -Path "$docsRoot/traces/pipeline.log" -Value $line -Encoding UTF8 } catch {}
+}
+
+$stepDocNames = '(requirements|architecture|design-review|impl-plan|code-review|verification-report)\.md'
+
+if ($runId) {
+    # A run may not write into another run, nor into the legacy shared docs (they belong to no run).
+    $isOtherRun = ($filePath -match '^docs/runs/([^/]+)/') -and ($matches[1] -cne $runId)
+    $isLegacyDoc = $filePath -match "^docs/($stepDocNames|jira-stories\.md|pipeline-state\.json|stories/)"
+    if ($isOtherRun -or $isLegacyDoc) {
+        Write-HookBlocked 'run-scope'
+        [Console]::Error.WriteLine("Blocked (run-scope): run $runId may not write '$filePath'. Write inside $docsRoot/ instead.")
+        exit 2
+    }
 }
 
 # ── Story scope (R-16): CLAUDE_STORY_ID selects the one story folder this agent may write ─────
@@ -35,16 +57,16 @@ if ($storyId -and $storyId -cnotmatch '^[A-Z][A-Z0-9]*-[0-9]+$') {
     [Console]::Error.WriteLine("Blocked (R-16): CLAUDE_STORY_ID '$storyId' is not a Jira key such as QWAC-1.")
     exit 2
 }
-$storyDocs = if ($storyId) { "docs/stories/$storyId" } else { 'docs' }
+$storyDocs = if ($storyId) { "$docsRoot/stories/$storyId" } else { $docsRoot }
 
 if ($storyId) {
-    $sharedStepDocs = '^docs/(requirements|architecture|design-review|impl-plan|code-review|verification-report)\.md$'
+    $sharedStepDocs = "^$docsRootRx/$stepDocNames`$"
     # Only pr-author may fold the approved story delta into the shared baseline architecture.
-    $isBaselineMerge = ($filePath -eq 'docs/architecture.md') -and ($env:CLAUDE_AGENT_NAME -eq 'pr-author')
-    $isOtherStory = ($filePath -match '^docs/stories/([^/]+)/') -and ($matches[1] -cne $storyId)
+    $isBaselineMerge = ($filePath -eq "$docsRoot/architecture.md") -and ($env:CLAUDE_AGENT_NAME -eq 'pr-author')
+    $isOtherStory = ($filePath -match "^$docsRootRx/stories/([^/]+)/") -and ($matches[1] -cne $storyId)
     if (($filePath -match $sharedStepDocs -and -not $isBaselineMerge) -or $isOtherStory) {
         Write-HookBlocked 'R-16'
-        [Console]::Error.WriteLine("Blocked (R-16): story $storyId may not write '$filePath'. Write inside docs/stories/$storyId/ instead (see instructions/story-scope.md).")
+        [Console]::Error.WriteLine("Blocked (R-16): story $storyId may not write '$filePath'. Write inside $docsRoot/stories/$storyId/ instead (see instructions/story-scope.md).")
         exit 2
     }
 }
@@ -89,7 +111,7 @@ if (-not $pathAllowed) {
 }
 
 # ── R-13: Agent metadata comment required on docs/*.md writes (A2 fix) ───────────────────────
-if ($filePath -match '^docs/(stories/[^/]+/)?[^/]+\.md$') {
+if ($filePath -match '^docs/(runs/run-[0-9]+/)?(stories/[^/]+/)?[^/]+\.md$') {
     $content13 = $data.tool_input.content
     if (-not $content13 -and (Test-Path $filePath)) {
         $content13 = Get-Content -LiteralPath $filePath -Raw -ErrorAction SilentlyContinue
@@ -123,8 +145,8 @@ if ($content) {
         'docs/verification-report.md'  = @('## Test results', 'FR-', '## Coverage', '## Failures', '## Traceability')
     }
 
-    # Story-scoped artifacts must contain the same required sections as the shared ones.
-    $key = $filePath -replace '^docs/stories/[^/]+/', 'docs/'
+    # Run- and story-scoped artifacts must contain the same required sections as the shared ones.
+    $key = $filePath -replace '^docs/(runs/run-[0-9]+/)?(stories/[^/]+/)?', 'docs/'
     if ($sectionRequirements.ContainsKey($key)) {
         $missingMarkers = @()
         foreach ($marker in $sectionRequirements[$key]) {

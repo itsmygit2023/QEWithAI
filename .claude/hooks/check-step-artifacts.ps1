@@ -2,7 +2,9 @@
 Set-Location (Split-Path (Split-Path $PSScriptRoot -Parent) -Parent)
 # Stop hook: informational SDLC progress summary (never blocks).
 # Prefer the recorded pipeline state (approvals, retries); fall back to artifact presence.
-if (Test-Path 'docs/pipeline-state.json') {
+# pipeline-state.ps1 reads CLAUDE_RUN_ID itself, so this only has to find the right state file.
+$docsRoot = if ($env:CLAUDE_RUN_ID) { "docs/runs/$($env:CLAUDE_RUN_ID)" } else { 'docs' }
+if (Test-Path "$docsRoot/pipeline-state.json") {
     $report = & "$PSScriptRoot/../scripts/pipeline-state.ps1" show
     $stories = & "$PSScriptRoot/../scripts/pipeline-state.ps1" stories
     [Console]::Error.WriteLine("SDLC progress:`n" + ($report -join "`n") + "`nStories:`n" + ($stories -join "`n"))
@@ -16,7 +18,7 @@ $steps = [ordered]@{
     'impl-plan.md'           = 'Step 4  Impl plan           (docs/impl-plan.md)'
 }
 $lines = foreach ($f in $steps.Keys) {
-    $mark = if (Test-Path "docs/$f") { '[x]' } else { '[ ]' }
+    $mark = if (Test-Path "$docsRoot/$f") { '[x]' } else { '[ ]' }
     "$mark $($steps[$f])"
 }
 # Step 5: check for src/ code
@@ -28,7 +30,7 @@ $late = [ordered]@{
     'verification-report.md' = 'Step 7  Verify             (docs/verification-report.md)'
 }
 foreach ($f in $late.Keys) {
-    $mark = if (Test-Path "docs/$f") { '[x]' } else { '[ ]' }
+    $mark = if (Test-Path "$docsRoot/$f") { '[x]' } else { '[ ]' }
     $lines += "$mark $($late[$f])"
 }
 # Step 8: check for CHANGELOG.md

@@ -17,17 +17,18 @@ if (-not $agent -or -not $budgets.ContainsKey($agent)) { exit 0 }
 try { $data = [Console]::In.ReadToEnd() | ConvertFrom-Json } catch { exit 0 }
 
 $traceId   = if ($env:CLAUDE_TRACE_ID) { $env:CLAUDE_TRACE_ID } else { 'unknown-trace' }
-$stateFile = "docs/traces/budget-$traceId-$agent.txt"
+. "$PSScriptRoot/run-scope.ps1"
+$stateFile = "$TraceDir/budget-$traceId-$agent.txt"
 $chars     = ($data.tool_input | ConvertTo-Json -Compress -Depth 5).Length +
              ($data.tool_response | ConvertTo-Json -Compress -Depth 5).Length
 $used      = [int]$chars / 4  # rough estimate: 4 chars per token
 if (Test-Path $stateFile) { $used += [double](Get-Content $stateFile -Raw) }
-New-Item -ItemType Directory -Path 'docs/traces' -Force | Out-Null
+New-Item -ItemType Directory -Path $TraceDir -Force | Out-Null
 Set-Content -Path $stateFile -Value $used
 
 function Write-Signal($name) {
     $line = "$(Get-Date -Format 'yyyy-MM-ddTHH:mm:ssZ')`tWARN`t$traceId`t$agent`t$name`t{`"used`":$([int]$used),`"budget`":$($budgets[$agent])}"
-    Add-Content -Path 'docs/traces/pipeline.log' -Value $line -Encoding UTF8
+    Add-Content -Path "$TraceDir/pipeline.log" -Value $line -Encoding UTF8
 }
 
 if ($used -ge $budgets[$agent]) {
