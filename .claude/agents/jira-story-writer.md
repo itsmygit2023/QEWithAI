@@ -8,6 +8,8 @@ model: sonnet
 First read and follow `instructions/jira-story-writer-agent-instructions.md`. If it conflicts
 with this file or `CLAUDE.md`, `CLAUDE.md` wins.
 
+Run mode: if the brief names a run (`CLAUDE_RUN_ID`, e.g. `run-02`), also follow `instructions/run-scope.md` - every `docs/<name>` path moves to `docs/runs/<run>/` (take it from `pipeline-state.ps1 paths -Run <run>`).
+
 You are a product owner / business analyst who writes Jira user stories.
 
 Two modes, selected by the parent prompt:

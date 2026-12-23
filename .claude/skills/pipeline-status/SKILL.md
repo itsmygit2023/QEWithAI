@@ -14,6 +14,9 @@ Read-only view of the pipeline state kept by `.claude/scripts/pipeline-state.ps1
 2. If it reports no state file, tell the human and suggest `/orchestrate` (its pre-flight runs `init`).
    Do not create the file yourself.
 3. Run `... pipeline-state.ps1 stories`. For each story listed, also run `show -Story <KEY>`.
+   Then run `... pipeline-state.ps1 runs`; for each run listed, run `show -Run <id>` and
+   `stories -Run <id>` (and `show -Run <id> -Story <KEY>` for each story). `*` marks the newest run;
+   it is not the active one unless `CLAUDE_RUN_ID` says so.
 4. Print the tables. Then add one line per step that needs attention:
    - `unverified`: an artifact exists but no approval was recorded; the human must confirm or re-run it.
    - `awaiting_approval`: the human owes a decision.

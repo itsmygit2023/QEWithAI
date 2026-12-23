@@ -37,6 +37,22 @@ routing, evaluation gates, and observability initialisation.
    from the previous session. Surface any pending `EVAL_BELOW_THRESHOLD` or `STEP_FAILED`
    before proceeding.
 
+## Run mode (`--run run-NN`, or `--new-run`)
+
+Keeps each end-to-end execution in its own folder `docs/runs/run-NN/`. Follow `instructions/run-scope.md`:
+
+1. `--new-run`: confirm with the human, then run `pipeline-state.ps1 new-run` (or `/new-run`) and use the id it prints.
+   `--run run-NN`: resume that run; never pick a run from `docs/runs/CURRENT`.
+2. Use `-Run run-NN` on every `pipeline-state.ps1` call and export `CLAUDE_RUN_ID` (hooks enforce
+   the run folder with it):
+   ```powershell
+   [System.Environment]::SetEnvironmentVariable('CLAUDE_RUN_ID', 'run-NN', 'Process')
+   ```
+3. Replace the gate/context/log paths below (`docs/...`) with the output of `pipeline-state.ps1 paths -Run run-NN`
+   (and `docs/runs/run-NN/traces/pipeline.log` for the log). Combine with `--story` freely: stories nest in the run.
+4. Run `pipeline-state.ps1 runs` first; if another run is in flight on this working tree, confirm the two touch
+   different files before starting.
+
 ## Story mode (`--story QWAC-n`)
 
 Runs Steps 1-8 for one user story so independent stories can progress while another is `blocked`

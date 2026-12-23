@@ -66,3 +66,7 @@ Step | Artifact                      | Accuracy | Precision | Recall | Relevance
 - If any score FAILS: surface the specific gaps and recommend which step to re-run.
   The `/implement` or `/requirements` or `/architecture` skill can re-run the step.
 - Never automatically re-run a step; always ask the human first.
+
+Run mode: if a run is active (`--run run-NN` or `CLAUDE_RUN_ID`), follow `instructions/run-scope.md`:
+take every artifact path from `pipeline-state.ps1 paths -Run <id>` (plus `-Story <KEY>` in story mode)
+and pass `-Run <id>` to every state call.
