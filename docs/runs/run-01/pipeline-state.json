@@ -1,7 +1,7 @@
 {
     "schema_version":  2,
     "trace_id":  "run-01-20261217",
-    "updated_at":  "2026-12-23T13:03:25Z",
+    "updated_at":  "2026-12-23T13:09:16Z",
     "current_step":  6,
     "steps":  [
                   {
@@ -93,12 +93,12 @@
                       "name":  "Code review",
                       "agent":  "code-reviewer",
                       "artifact":  "docs/runs/run-01/code-review.md",
-                      "status":  "unverified",
+                      "status":  "awaiting_approval",
                       "retry_count":  0,
                       "approved_at":  null,
                       "commit":  null,
-                      "note":  "Artifact found at init; approval was not recorded.",
-                      "updated_at":  "2026-12-17T07:43:37Z",
+                      "note":  "Re-review 2026-12-23: approve with changes (0 crit/high/med, 6 low); eval rerun PASS. Awaiting human approval.",
+                      "updated_at":  "2026-12-23T13:09:16Z",
                       "blocked_on":  null,
                       "blocked_since":  null
                   },
