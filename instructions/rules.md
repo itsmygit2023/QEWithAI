@@ -1,7 +1,6 @@
 # Deterministic Rules
 
-These rules are **always enforced**, regardless of context or agent. They are reusable across every pipeline step and every future extension. Each rule has an ID so it can be referenced
-in findings, signals, and evaluation reports.
+These rules are **always enforced**, regardless of context or agent. They are reusable across every pipeline step and every future extension. Each rule has an ID so it can be referenced in findings, signals, and evaluation reports.
 
 Reference domain: **Travel Booking Platform** (see `docs/travel-booking-prd.pdf`).
 
@@ -104,10 +103,7 @@ Rationale: controls token usage, reduces prompt injection surface.
 ---
 
 ## R-10 — Deterministic Failure Reporting
-**Failed steps are reported with the exact error or blocker.** An agent that cannot complete
-its task MUST NOT silently produce a partial artifact and claim success. It MUST set
-`output.status = "failed"` or `"partial"`, include `output.error`, and list what is missing
-in `output.not_found_items`.
+**Failed steps are reported with the exact error or blocker.** An agent that cannot complete its task MUST NOT silently produce a partial artifact and claim success. It MUST set `output.status = "failed"` or `"partial"`, include `output.error`, and list what is missing in `output.not_found_items`.
 
 Applies to: all agents.
 Enforced by: orchestrator (gate checks), eval-agent (workflow_success metric).
