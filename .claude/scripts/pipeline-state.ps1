@@ -21,6 +21,12 @@
     set   [-Story K] -Step <n> -Status <s> [-Note ..] [-Commit <sha>] [-BlockedOn <who>]
     stories                                   one line per story pipeline (current step and status)
     paths [-Story K]                          print the artifact path of every step (see instructions/story-scope.md)
+    new-run                                   create the next docs/runs/run-NN/ folder, init its state, point CURRENT at it
+    runs                                      list run folders (marks the CURRENT one)
+
+  Runs (optional): -Run run-NN (or env CLAUDE_RUN_ID) moves every path under docs/runs/run-NN/:
+  state, documents, stories/<KEY>/ and traces/. With no run, paths are exactly the legacy ones.
+  docs/runs/CURRENT is informational only; it is never used to resolve paths implicitly.
 
   Statuses: pending, in_progress, awaiting_approval, approved, failed, skipped, unverified, blocked
   'unverified' = artifact existed at init but no approval was ever recorded; the human must
@@ -33,12 +39,13 @@
 #>
 param(
     [Parameter(Position = 0)]
-    [ValidateSet('init', 'show', 'current', 'set', 'stories', 'paths')]
+    [ValidateSet('init', 'show', 'current', 'set', 'stories', 'paths', 'new-run', 'runs')]
     [string]$Command = 'show',
     [int]$Step = -1,
     [ValidateSet('pending', 'in_progress', 'awaiting_approval', 'approved', 'failed', 'skipped', 'unverified', 'blocked')]
     [string]$Status,
     [string]$Story,
+    [string]$Run,
     [string]$TraceId,
     [string]$Note,
     [string]$Commit,
@@ -52,8 +59,7 @@ Set-Location (Split-Path (Split-Path $PSScriptRoot -Parent) -Parent)
 $NoteGiven = $PSBoundParameters.ContainsKey('Note')
 
 $SchemaVersion = 2
-$StoriesDir    = 'docs/stories'
-$LogFile       = 'docs/traces/pipeline.log'
+$RunsDir       = 'docs/runs'
 $Done          = @('approved', 'skipped')
 
 function Fail([string]$Message) {
@@ -66,7 +72,20 @@ if ($Story -and $Story -cnotmatch '^[A-Z][A-Z0-9]*-[0-9]+$') {
     Fail "invalid -Story '$Story' (expected a Jira key such as QWAC-1)."
 }
 
-$StateFile = if ($Story) { "$StoriesDir/$Story/pipeline-state.json" } else { 'docs/pipeline-state.json' }
+# Same reason for the run id: it becomes a directory name. -Run wins over CLAUDE_RUN_ID.
+if (-not $Run -and $env:CLAUDE_RUN_ID) { $Run = $env:CLAUDE_RUN_ID }
+if ($Run -and $Run -cnotmatch '^run-[0-9]{2,}$') {
+    Fail "invalid -Run '$Run' (expected run-01, run-02, ...)."
+}
+
+# Single source of truth for where a run's files live; no run means the legacy 'docs' layout.
+function Set-RunScope {
+    $script:DocsBase   = if ($Run) { "$RunsDir/$Run" } else { 'docs' }
+    $script:StoriesDir = "$DocsBase/stories"
+    $script:LogFile    = "$DocsBase/traces/pipeline.log"
+    $script:StateFile  = if ($Story) { "$StoriesDir/$Story/pipeline-state.json" } else { "$DocsBase/pipeline-state.json" }
+}
+Set-RunScope
 
 $Catalog = @(
     @{ n = 0; name = 'Jira stories';        agent = 'jira-story-writer';    artifact = 'docs/jira-stories.md' }
@@ -95,10 +114,13 @@ function Get-Stamp { (Get-Date).ToUniversalTime().ToString('yyyy-MM-ddTHH:mm:ssZ
 
 # Story pipelines cover Steps 1-8 (Step 0 is project-wide); their docs live under docs/stories/<KEY>/.
 function Get-Catalog {
-    if (-not $Story) { return $Catalog }
-    foreach ($entry in ($Catalog | Where-Object { $_.n -ge 1 })) {
+    $entries = if ($Story) { $Catalog | Where-Object { $_.n -ge 1 } } else { $Catalog }
+    foreach ($entry in $entries) {
         $copy = $entry.Clone()
-        if ($copy.artifact -like 'docs/*') { $copy.artifact = "$StoriesDir/$Story/" + (Split-Path $copy.artifact -Leaf) }
+        if ($copy.artifact -like 'docs/*') {
+            $leaf = Split-Path $copy.artifact -Leaf
+            $copy.artifact = if ($Story) { "$StoriesDir/$Story/$leaf" } else { "$DocsBase/$leaf" }
+        }
         $copy
     }
 }
@@ -251,9 +273,42 @@ function Reopen-Downstream($State, [int]$StepNo) {
 }
 
 function Get-DefaultTraceId {
-    if ($Story) { return 'run-' + $Story + '-' + (Get-Date -Format 'yyyyMMdd') }
+    $date = Get-Date -Format 'yyyyMMdd'
+    $prefix = if ($Run) { $Run } else { 'run' }
+    if ($Story) { return "$prefix-$Story-$date" }
+    if ($Run) { return "$Run-$date" }
     if ($env:CLAUDE_TRACE_ID) { return $env:CLAUDE_TRACE_ID }
-    'run-travel-booking-' + (Get-Date -Format 'yyyyMMdd')
+    "run-travel-booking-$date"
+}
+
+function Get-RunIds {
+    Get-ChildItem $RunsDir -Directory -ErrorAction SilentlyContinue |
+        Where-Object { $_.Name -cmatch '^run-[0-9]{2,}$' } | Sort-Object Name | ForEach-Object { $_.Name }
+}
+
+# Next free run-NN; scans existing folders so numbers are never reused.
+function Get-NextRunId {
+    $last = Get-RunIds | ForEach-Object { [int]($_ -replace '^run-', '') } | Measure-Object -Maximum
+    'run-{0:00}' -f ([int]$last.Maximum + 1)
+}
+
+function New-Run {
+    $script:Run = Get-NextRunId
+    Set-RunScope
+    New-Item -ItemType Directory -Force -Path (Split-Path $LogFile) | Out-Null
+    $state = New-State (Get-DefaultTraceId)
+    Save-State $state
+    [IO.File]::WriteAllText((Join-Path (Get-Location) "$RunsDir/CURRENT"), "$Run`n", (New-Object Text.UTF8Encoding $false))
+    "Created $Run ($DocsBase)"
+    Show-State $state
+}
+
+function Show-Runs {
+    $ids = @(Get-RunIds)
+    if (-not $ids) { 'No runs yet. Create one with: pipeline-state.ps1 new-run'; return }
+    $currentFile = "$RunsDir/CURRENT"
+    $current = if (Test-Path $currentFile) { (Get-Content $currentFile -Raw).Trim() } else { '' }
+    foreach ($id in $ids) { '{0} {1}' -f $(if ($id -eq $current) { '*' } else { ' ' }), $id }
 }
 
 switch ($Command) {
@@ -289,4 +344,9 @@ switch ($Command) {
     }
     'stories' { Show-Stories }
     'paths'   { Show-Paths }
+    'new-run' {
+        if ($Run -or $Story) { Fail "'new-run' takes no -Run/-Story (and CLAUDE_RUN_ID must be unset); it picks the next number itself." }
+        New-Run
+    }
+    'runs'    { Show-Runs }
 }
