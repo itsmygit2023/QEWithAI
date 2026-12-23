@@ -1,126 +1,94 @@
-<!-- agent: code-reviewer | version: 2026-12-07 | step: 6 | trace: run-travel-booking-20261207 -->
-# Code Review: Travel Booking App (Step 6, fresh re-review)
+<!-- agent: code-reviewer | version: 2026-12-23 | step: 6 | trace: run-01-20261217 -->
+# Code Review (run-01, Step 6)
 
-**Scope:** `src/backend` and `src/frontend` with their tests at current HEAD. `tests/` holds only `.gitkeep`; tests are co-located (`src/backend/tests`, `src/frontend/src/**/*.test.*`).
-**Sources:** `docs/requirements.md` v1.1.0 (FR-1..FR-5, NFR-1..NFR-6, QWAC-1..QWAC-8).
-**Method:** static read of all backend source and the key frontend files, plus read-only runs of `npm audit` (full and `--omit=dev`) in both packages, both test suites and `tsc --noEmit`. No source was modified. No `.env` or secret was read.
-**Results:** backend 161 tests pass (6 files), frontend 84 tests pass (13 files), backend and frontend type-checks clean. `npm audit --omit=dev`: 0 vulnerabilities in both. Full `npm audit`: 5 vulnerabilities in each package (2 moderate, 1 high, 2 critical), all in the dev toolchain.
+Date: 2026-12-23. Replaces the stale review dated 2026-12-10. Change set reviewed: `git diff 30011a0^..HEAD -- src` (T-21..T-33) plus the current code.
+Source of truth: `docs/runs/run-01/requirements.md` v1.4.0.
+
+Verification I ran myself on 2026-12-23: `npm test` (backend 17 files / 257 tests passed; frontend 18 files / 116 tests passed), `npm run lint` (clean), `npm run build` (succeeded), `npm audit` in `src/backend` and `src/frontend` (see Dependency Safety).
 
 ## Summary
 
-| Area | Rating | Open FAIL items |
-|------|--------|-----------------|
-| Correctness | PASS | 0 |
-| Security | FAIL | 1 (S-2, Medium) |
-| Error Handling | PASS | 0 |
-| Test Coverage | PASS | 0 |
-| Code Clarity | PASS | 0 |
-| DRY Principle | FAIL | 1 (D-2, Low) |
-| Dependency Safety | FAIL | 1 (P-2, Medium, dev-only) |
+| Area | Rating |
+|------|--------|
+| Correctness | PASS (2 low findings) |
+| Security | PASS |
+| Error Handling | PASS (1 low finding) |
+| Test Coverage | PASS (1 low finding) |
+| Code Clarity | PASS |
+| DRY Principle | PASS (1 low finding) |
+| Dependency Safety | PASS for production deps; dev-only advisories noted |
 
-3 of 7 areas FAIL. **No High finding remains.** Medium: S-2, N-1, P-2. Low: D-2, N-4, TC-1.
+## Correctness: PASS
 
-## Changes since the previous pass
+- Flight search matches FR-2 and OQ-5. `src/backend/src/services/flightSearch.ts:39-51` filters by route, seats, stops, price and departure day. A date with no match returns an empty list (no fallback). The route returns `listEnvelope` with the guidance message (`routes/flights.ts:82`).
+- Hotel search matches FR-3. Invalid dates return 400 (`routes/hotels.ts:18-28`). An empty city returns 200 with an empty list and guidance (`hotels.ts:55-59`).
+- Auth matches FR-1. Registration and login validate input (`utils/validation.ts:21-38`) and failed login returns a generic 401 (`routes/auth.ts:65-68`). The password hash is excluded from responses (`auth.ts:19-24`).
+- Not Found handling matches NFR-6. `lib/respond.ts:15-27` keeps 0, false and [] and replaces null, undefined, blank strings and NaN.
+- Findings:
+  - **C-1 (Low)** `routes/hotels.ts:57` (known item 1, CONFIRMED). The empty-city early return builds `{ hotels: [], nights, message }` by hand and bypasses `listEnvelope`. The shape is identical to the envelope's empty branch with `extra`, so there is no client impact. Only the message differs, and the message is covered by tests (`api.test.ts:150`, `routes-envelope.test.ts:69`). It is a consistency and DRY gap (FR-3, NFR-5). Recommendation: call `listEnvelope('hotels', [], { emptyMessage: 'Enter a city to search for hotels.', extra: { nights } })`.
+  - **C-2 (Low)** `src/frontend/src/components/PopularRoutes.tsx:4-7,36` (known item 2, CONFIRMED). The "from $n" prices (159, 99, 89, 399) are hard-coded constants and do not come from seed data or the API. They are marketing placeholders, not search results, and FR-4 does not cover this component. If they are shown as real fares, they can disagree with search results, which would break the "never invent data" principle (R-01). Recommendation: either derive them from the API (cheapest flight per route, `Not Found` if none) or label them as "example" prices. Decide with the human; not blocking.
 
-| ID | Previous | Now | Evidence |
-|----|----------|-----|----------|
-| N-2 dev JWT key allowed under `NODE_ENV=test` | Low, open | Fixed | `config.ts:10` allows the dev key only for `development`. `vitest.config.ts` injects a throwaway `JWT_SECRET`. Tests `config.test.ts:25-30`. |
-| N-3 hotel dates not validated | Low, open | Fixed | `routes/hotels.ts:16-26` uses `optionalIsoDate` (400 on bad date) and requires `checkout > checkin`. Tests `api.test.ts:158-190`, `security.test.ts:117-118`. |
-| P-1 react-router | Fixed | Still fixed | `npm audit --omit=dev` is 0 in both packages. |
-| S-1, E-1, E-2, D-1, T-1, T-2 | Fixed | Still fixed | `config.ts`, `errorHandler.ts`, `asyncHandler.ts`, `useResultsQuery.ts`. |
-| S-2 token in localStorage | Medium, open | Open | `auth/session.ts:18-21`. |
-| N-1 hardening | Medium, open | Open | See Security. |
-| D-2 route repetition | Low, open | Open | See DRY. |
-| N-4 nits | Low, open | Open (partly) | See Security and Error Handling. |
+## Security: PASS
 
----
+- Secrets are excluded from output. `authResponse` whitelists `id`, `name`, `email` and `role` (`routes/auth.ts:19-24`). `password_hash` is never serialised. The NFR-4 test `nfr4-no-credentials.test.ts` covers this.
+- The JWT secret is mandatory outside `NODE_ENV=development` (`src/backend/src/config.ts:5-11`), and the error message does not print the value. The dev-only placeholder constant is a clearly labelled development default, not a real credential.
+- User input is validated server-side:
+  - Strings are length-bounded and non-string values such as arrays are rejected (`utils/validation.ts:44-47`).
+  - Dates are real calendar dates (`validation.ts:50-62`).
+  - Numeric, enum and list query parameters go through `utils/params`.
+  - Password is capped at 72 characters to match bcrypt (`validation.ts:3`).
+  - Auth endpoints are rate limited (`routes/auth.ts:17`).
+- Known item 3: `src/backend/tests/validation.test.ts` matches secret-scanner patterns because it contains password-like literals. They are **fixtures**: short synthetic placeholders inside `it()` cases (the `ok` body at line 5, and padded strings such as `'p'.repeat(n)` at lines 11-12 and 32). None is a real credential. I did not print or quote any value. Lines 5, 11-12, 19, 32 and 39-40 are the relevant spots. Recommendation (optional): if the scanner hook produces noise, add an allowlist for `**/tests/**` rather than changing the tests.
 
-## 1. Correctness: PASS
+## Error Handling: PASS
 
-- FR-1 / QWAC-1: register validates, returns 201, 400 and 409 (`routes/auth.ts:31-83`). Login returns a JWT or a generic 401 (`routes/auth.ts:85-102`). The user object returned is a whitelist without the hash (`routes/auth.ts:50-55`).
-- FR-2 / QWAC-2: origin, destination, date and passengers are validated (`routes/flights.ts:15-37`). An empty result returns 200 with the "Try different dates or nearby airports" message (`routes/flights.ts:78-84`). The 2 s criterion is trivially met with in-memory data but no test measures it.
-- FR-3 / QWAC-3: an empty city returns 200, an empty list and a guidance message (`routes/hotels.ts:53-57`). Filters and dates are validated first.
-- FR-4 / QWAC-4/5: all required card fields are rendered (`FlightCard.tsx:30-62`, `HotelCard.tsx:27-66`). Card tests assert them.
-- FR-5 / QWAC-6/7: flights sort price asc/desc and duration, stops filter and inclusive min/max price (`flightSearch.ts:22-55`). Hotels sort price and stars, max price, free cancellation, AND amenities (`hotelSearch.ts:16-34`).
-- NFR-3 / QWAC-8: labels and axe-core tests exist. The colour-contrast rule is disabled in jsdom (`a11y.test.tsx`), so contrast is unverified (`Not Found`).
-- NFR-6: nothing is invented. The only `Not Found` literal is the 404 body (`app.ts:22`). Observation: a hotel `description`, `rating` and `reviews_count` are required by `types.ts:24-35`, so a seed record missing them would render `undefined`/crash (`HotelCard.tsx:54` calls `rating.toFixed`). Seed data is complete today, so this is not a FAIL.
-- Observation (confirm with the product owner): flight search falls back to all dates when none match `departure_date` (`flightSearch.ts:49-53`). It is tested. `guests` is validated but does not filter hotels (`routes/hotels.ts:28`).
+- Invalid input gets a specific 400 message (`routes/flights.ts:21-69`, `routes/hotels.ts:12-51`).
+- Empty results return 200 with guidance (NFR-5).
+- `middleware/errorHandler.ts` tolerates null errors (commit 9de307d, T-23) and is tested in `errorHandling.test.ts`.
+- Async handlers are wrapped (`routes/auth.ts:26,54`).
+- **E-1 (Low)** `src/frontend/src/components/HotelCard.tsx:42,46` and `FlightCard.tsx:28-29`. `Hotel.amenities` is typed `string[]` (`frontend/src/types.ts`), but `mapNotFound` replaces a missing field with the string `Not Found`. If the API ever omits `amenities`, `hotel.amenities.slice(0,5).map` throws, because the string `slice` result has no `map`. Missing `price`, `price_per_night`, `reviews_count` and `seats_available` render as `$Not Found` or `NaN` totals rather than crashing (`FlightCard.tsx:20`, `HotelCard.tsx:20`). The T-24 tests cover rating, stars, duration and price only, not amenities. The seed data always has amenities, so this is latent (NFR-5, NFR-6). Recommendation: widen the types to `string[] | NotFound` and guard with `Array.isArray`, and guard numeric totals with `typeof === 'number'`. Add a test.
 
-## 2. Security: FAIL
+## Test Coverage: PASS
 
-| Check | Result | Evidence |
-|-------|--------|----------|
-| JWT secret handling | PASS | `config.ts:8-12`: required unless `NODE_ENV=development`. HS256 pinned (`middleware/auth.ts:20,28`). `index.ts:4-9` fails fast with a secret-free message. |
-| Password hashing | PASS | bcryptjs, 10 rounds, password capped at 72 characters (`routes/auth.ts:14,76`, `utils/validation.ts:3`). |
-| Secrets excluded from output | PASS | Hash never returned (`routes/auth.ts:50-55`). Only the error message is logged (`errorHandler.ts:20`). The startup log prints the port only (`index.ts:14`). |
-| Input validation | PASS | Strings, arrays, objects, lengths, dates, enums and numbers are validated server-side (`utils/validation.ts`, `utils/params.ts`, `routes/auth.ts:25-48`). Tested in `security.test.ts`. |
-| Rate limiting | PASS, with notes | `routes/auth.ts:18`, `middleware/rateLimit.ts`. See N-1. |
-| Frontend token storage | FAIL | S-2. |
+- The happy path and the edge cases are covered, with named IDs in the test titles:
+  - Not Found sentinel and empty results: `not-found-sentinel.test.ts`, `respond.test.ts`, `routes-envelope.test.ts`, `NotFoundSentinel.test.tsx`.
+  - Validation boundaries: `validation.test.ts`.
+  - Error handling: `errorHandling.test.ts`.
+  - Credential leaks: `nfr4-no-credentials.test.ts`.
+  - Performance: `performance.test.ts` (NFR-1).
+  - Operational endpoints: `operational-endpoints.test.ts`.
+  - Accessibility: `a11y.test.tsx` and `a11y.components.test.tsx` (NFR-3).
+- **T-1 (Low)** The frontend suite writes stderr output in `a11y.test.tsx`, `a11y.components.test.tsx` and `Auth.test.tsx`. I did not inspect the content, so I cannot say whether it is a React `act()` or router warning (`Not Found`). The tests pass. Recommendation: identify and silence or fix the source so real warnings stay visible.
+- No test for missing `amenities` (see E-1).
 
-**S-2 (FAIL, Medium): 7-day JWT and user object stored in `localStorage`** (`auth/session.ts:18-21`, expiry at `middleware/auth.ts:28`). Any XSS can steal it. No `dangerouslySetInnerHTML` was found and no route currently requires the token, which limits the impact today.
-Fix: set the token in an HttpOnly, Secure, SameSite=Strict cookie from the API, or record an explicit risk acceptance, shorten the expiry and store only the token.
+## Code Clarity: PASS
 
-**N-1 (Medium, hardening, not a FAIL on its own):**
-- No `helmet` security headers (`app.ts`).
-- CORS origins hard-coded to localhost (`app.ts:10`), so production needs a code change.
-- The limiter keys on `req.ip` (`rateLimit.ts:22`) with no `trust proxy` setting. Behind a proxy all clients share one bucket. It is in-memory and single-process, and it counts successful requests too.
-Fix: add `helmet()`, read CORS origins from an env var, configure `trust proxy` from config, and document the single-process limiter.
+Names are self-explanatory (`orNotFound`, `mapNotFound`, `listEnvelope`, `optionalIsoDate`, `matchesStops`). Functions are small and the JSDoc on the helpers states intent. The route handlers are long validation ladders, but they read linearly.
 
-**N-4 (Low):**
-- `parseBoundedInt` uses `parseInt`, so `passengers=2abc` is accepted as 2 (`utils/params.ts:12`). Fix: `Number(raw)` plus `Number.isInteger`.
-- Email is not trimmed before the pattern check (`routes/auth.ts:39,66`), so `" a@b.co"` gets 400. Acceptable but unfriendly.
-- Login skips bcrypt for unknown users (`routes/auth.ts:95`), so timing reveals which emails exist. Registration 409 already reveals this.
-- `useCountParam` uses `parseInt` too (`useResultsQuery.ts:16`), which is harmless because the server re-validates.
+## DRY Principle: PASS
 
-## 3. Error Handling: PASS
+- `listEnvelope` and `mapNotFound` are shared by flights, hotels and auth.
+- `utils/validation.ts` and `utils/params.ts` are shared.
+- **D-1 (Low)** `isMissing` is defined twice with different semantics: `lib/respond.ts:5` (trims strings, treats NaN as missing) and `utils/validation.ts:12` (only `''`, `null`, `undefined`). The difference is deliberate but easy to confuse. Also see C-1 for the hand-built hotel envelope. Recommendation: rename the validation one (for example `isBlankInput`) or add a one-line note.
 
-- Malformed JSON gives 400, oversize body 413, anything else a generic 500 with no stack or path (`errorHandler.ts:11-22`). Tested in `security.test.ts`.
-- Async rejections reach the error middleware (`asyncHandler.ts:7-9`). Tested.
-- Empty results and an empty city return 200 with guidance on both searches. Unknown routes return the `Not Found` JSON (`app.ts:21-23`).
-- Missing files: N/A. Seed data is a compiled TypeScript module (`data/seed.ts`), so there is no file read to fail.
-- Frontend: error state on API failure (`useResultsQuery.ts:26-31`). `Auth.tsx:10-15` shows the server message or a generic one. Corrupt localStorage is caught (`session.ts:10-16`).
-- Residual (Low): `errorHandler` maps only two body-parser error types, so other 4xx parser errors become 500 (`errorHandler.ts:12-19`). Fix: honour `err.status` below 500. There is no `unhandledRejection`/`uncaughtException` logger (`index.ts`).
+## Dependency Safety: PASS (production), with note
 
-## 4. Test Coverage: PASS
+- `npm audit --omit=dev` ran in both `src/backend` and `src/frontend`: 0 vulnerabilities.
+- The full `npm audit` reports 5 backend (2 moderate, 3 critical) and 7 frontend (2 moderate, 2 high, 3 critical) advisories. Which packages they affect: `Not Found`, because I did not list them. They are excluded by `--omit=dev`, so they are in dev or test tooling only. Recommendation: have the human review `npm audit` output; fixing may need `npm audit fix --force` (breaking), so do not run it blindly.
 
-- Backend (161 tests): happy paths and 400/401/404/409 for every route, all FR-5 filters, empty city and empty result, hotel date validation, JWT forgery/expiry/algorithm, error middleware, rate limiter, config (`api.test.ts`, `security.test.ts`, `config.test.ts`, `helpers.test.ts`, `auth-middleware.test.ts`, `airports.test.ts`).
-- Frontend (84 tests): axe-core audits, Auth, results pages, header, sort/filter, session, dates, `deriveResultsState`.
-- TC-1 (Low): no keyboard-only flow test, no timing test for NFR-1, and `useResultsQuery` query-key construction is tested only indirectly (`Results.test.tsx`). No test for a card rendered with missing optional data. Co-located test layout differs from the `tests/` folder in CLAUDE.md and should be documented.
-- Stderr noise: `Auth.test.tsx` emits React `act(...)` warnings (not failures). Fix: wrap the state updates in `await waitFor`/`findBy`.
+## Prioritised fix list
 
-## 5. Code Clarity: PASS
+No blocking findings.
 
-- Names are self-explanatory (`resolveJwtSecret`, `createAuthRateLimiter`, `optionalIsoDate`, `deriveResultsState`, `useResultsQuery`). Functions are small. Comparator maps replace branching.
-- Non-blocking: `routes/flights.ts:14-87` is a 70-line handler. `hotelSearch.ts:35-36` lacks a blank line between functions. `verifyToken` is exported but applied to no route. `useResultsQuery`'s key relies on `Object.values` order (`useResultsQuery.ts:45`). `FlightCard.tsx:39,50` parses airport codes with `split('(')`, which is fragile.
+| # | Sev | Finding | File:line | Trace |
+|---|-----|---------|-----------|-------|
+| 1 | Low | E-1: guard `amenities` and numeric totals against `Not Found`; add test | `HotelCard.tsx:42,46`, `FlightCard.tsx:20` | NFR-5, NFR-6, FR-4 |
+| 2 | Low | C-2: popular-route prices are static; derive from data or label as examples | `PopularRoutes.tsx:4-7,36` | R-01 (no invented data) |
+| 3 | Low | C-1: route empty-city branch through `listEnvelope` | `routes/hotels.ts:55-59` | FR-3, DRY |
+| 4 | Low | Review dev-dependency advisories listed by full `npm audit` | `src/backend`, `src/frontend` | Dependency Safety |
+| 5 | Low | T-1: find the source of frontend test stderr noise | `a11y*.test.tsx`, `Auth.test.tsx` | Test hygiene |
+| 6 | Low | D-1: disambiguate the two `isMissing` helpers | `respond.ts:5`, `validation.ts:12` | DRY, Clarity |
 
-## 6. DRY Principle: FAIL
+## Verdict
 
-**D-2 (FAIL, Low):**
-- `routes/flights.ts:15-65` repeats "parse, null check, respond 400" 8 times and `routes/hotels.ts:10-49` 6 times, including identical `max_price` blocks (`flights.ts:51-55`, `hotels.ts:39-43`).
-- Both services define a `COMPARATORS` map and a case-insensitive match (`flightSearch.ts:22,31`, `hotelSearch.ts:21,30`). The "empty result gives 200 plus message" shape is duplicated (`flights.ts:78-84`, `hotels.ts:66-73`).
-- The `Select` button and card shell are duplicated in both cards (`FlightCard.tsx:27,62`, `HotelCard.tsx:21,77`).
-Fix: add a `validateQuery(rules)` helper that returns parsed values or the first error, move `includesIgnoreCase` to `utils/`, share a `parseMaxPrice` rule, and extract a `ResultCard` shell.
-
-## 7. Dependency Safety: FAIL
-
-- `npm audit --omit=dev`: 0 vulnerabilities in `src/backend` and `src/frontend`. Production dependencies are clean (`react-router-dom@^7.18.7`).
-- Full `npm audit`: 5 vulnerabilities in each package (2 moderate, 1 high, 2 critical), all through `vitest@^1.2.2` (`backend/package.json:28`, `frontend/package.json:32`) and `vite@^5.0.11` (`frontend/package.json:31`). Named advisories: `tinypool <=2.1.1` (critical, prototype-pollution to RCE, GHSA-5gmw-xhrv-c9v3 and GHSA-85c8-ppgw-ccpr) and `esbuild <=0.24.2` (moderate, reachable via `vite`, `vite-node`, `vitest`). I did not confirm which package is the "high" item.
-
-**P-2 (FAIL, Medium, dev-only):** the vulnerable code runs only in the developer machine and CI, not in production. The esbuild issue affects the Vite dev server that `npm run dev` starts. Fix: upgrade `vitest` (audit suggests 5.1.2, a breaking change) and `vite` to patched majors, then rerun both suites. Do not run `npm audit fix --force` blindly. Until then, avoid running tests on untrusted code and do not expose the dev server.
-
----
-
-## Prioritised Fix List
-
-| # | Priority | ID | Fix | Area |
-|---|----------|----|-----|------|
-| 1 | P1 (Medium) | P-2 | Upgrade `vitest` and `vite` in both packages to patched versions; rerun tests and audit. | Dependency Safety |
-| 2 | P1 (Medium) | S-2 | Move the token to an HttpOnly cookie, or record a risk acceptance, shorten the expiry and store only the token. | Security |
-| 3 | P1 (Medium) | N-1 | Add `helmet`, env-configurable CORS origins and `trust proxy`; document the single-process in-memory limiter. | Security |
-| 4 | P2 (Low) | D-2 | Add a shared query-validation helper, `includesIgnoreCase`, a shared `max_price` rule and a `ResultCard` shell. | DRY |
-| 5 | P3 (Low) | N-4 | Use `Number.isInteger` in `parseBoundedInt`, map other 4xx parser errors to 400, trim the email, add an `unhandledRejection` logger. | Security / Error Handling |
-| 6 | P3 (Low) | TC-1 | Add a keyboard-flow test, a query-key test, a missing-field card test; fix `act` warnings; document the co-located test layout. | Test Coverage |
-
-**FAIL counts:** areas rated FAIL: 3 of 7 (Security, DRY Principle, Dependency Safety). Open FAIL items: 3 (S-2 Medium, P-2 Medium, D-2 Low). **High findings remaining: none.**
-
-**Human review required before Step 7.**
+**Approve with changes.** 0 Critical, 0 High, 0 Medium, 6 Low. Known items 1 and 2 confirmed (Low); item 3 is a test fixture.
