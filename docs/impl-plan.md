@@ -109,18 +109,18 @@ T-25 -> T-28 -> T-24 (also T-26 -> T-28 -> T-24). Secondary: T-27 -> T-29. T-33 
 
 ## Definition of Done
 
-- [ ] Each Open task merged as one reviewable change with its tests; each test names its FR/NFR.
-- [ ] `npm test`, `npm run build` and `npm run lint` pass from the repo root.
-- [ ] FR-2: a date-matched flight search with no match returns `{flights: [], message}` suggesting a date change; regression test present (T-26, T-28).
-- [ ] FR-2: popular-route links on Home return seed results (T-33).
-- [ ] NFR-6: `lib/respond.ts` exists, is used by flights, hotels and auth routes, and unit tests show nullish fields emitted as `Not Found` (T-25, T-28, T-29, T-24).
-- [ ] FR-1 / NFR-2: registration and login validation lives in `utils/validation.ts` (T-27).
-- [ ] FR-3: hotel form hints on invalid check-out; server still returns 400 (T-30).
-- [ ] NFR-1: timing test under 2 s on seed data passes (T-31).
-- [ ] NFR-3: axe-core audit run, violations fixed or recorded (T-21).
-- [ ] NFR-4: no credential fields in any response (T-22, T-29). NFR-5: 400/413/500 handling tested (T-23).
-- [ ] No secrets in code, logs or commits; no invented data; undeterminable values emitted as `Not Found`.
-- [ ] Human has approved this plan before Step 5 begins.
+- [x] Each Open task merged as one reviewable change with its tests; each test names its FR/NFR.
+- [x] `npm test`, `npm run build` and `npm run lint` pass from the repo root.
+- [x] FR-2: a date-matched flight search with no match returns `{flights: [], message}` suggesting a date change; regression test present (T-26, T-28).
+- [x] FR-2: popular-route links on Home return seed results (T-33).
+- [x] NFR-6: `lib/respond.ts` exists, is used by flights, hotels and auth routes, and unit tests show nullish fields emitted as `Not Found` (T-25, T-28, T-29, T-24).
+- [x] FR-1 / NFR-2: registration and login validation lives in `utils/validation.ts` (T-27).
+- [x] FR-3: hotel form hints on invalid check-out; server still returns 400 (T-30).
+- [x] NFR-1: timing test under 2 s on seed data passes (T-31).
+- [x] NFR-3: axe-core audit run, violations fixed or recorded (T-21).
+- [x] NFR-4: no credential fields in any response (T-22, T-29). NFR-5: 400/413/500 handling tested (T-23).
+- [x] No secrets in code, logs or commits; no invented data; undeterminable values emitted as `Not Found`.
+- [x] Human has approved this plan before Step 5 begins.
 
 ---
 
