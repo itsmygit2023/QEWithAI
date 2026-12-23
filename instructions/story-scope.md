@@ -11,6 +11,10 @@ given, nothing here applies and the project-level paths in your own instructions
 Why: a story waiting on a reviewer/BA (`blocked`) must not stop an independent story, and two
 stories must never overwrite each other's documents.
 
+**Inside a run:** when run mode is on (`run-scope.md`, R-17), every `docs/...` path below moves under
+`docs/runs/<run>/` (e.g. `docs/runs/run-02/stories/<KEY>/requirements.md`). Use
+`pipeline-state.ps1 paths -Run <run> -Story <KEY>` for the exact path.
+
 ## Path mapping (single source of truth)
 `<KEY>` is the story key. Everything not listed keeps its normal path.
 

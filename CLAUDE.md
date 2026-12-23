@@ -98,12 +98,18 @@ and step order (R-05). View them with `/pipeline-status`. Commit each with the s
 In story mode the Step 1-4, 6, 7 documents also live in `docs/stories/<KEY>/`, and the shared
 `docs/architecture.md` is a read-only baseline: see `instructions/story-scope.md` (R-16).
 
+Each end-to-end execution can live in its own folder `docs/runs/run-NN/` (state, documents,
+`stories/<KEY>/`, evals, traces). Create one with `/new-run` (`pipeline-state.ps1 new-run`) and select
+it explicitly with `-Run run-NN` / `CLAUDE_RUN_ID`; with no run the legacy `docs/` layout is used
+unchanged. `docs/runs/CURRENT` only names the newest run and never selects one.
+See `instructions/run-scope.md` (R-17).
+
 ### Guardrails
 Input/output validation, approval gates, least-privilege tool access, and secret redaction
 rules are defined in `instructions/guardrails.md`. Hooks enforce the security rules.
 
 ### Deterministic rules
-16 numbered rules (R-01 through R-16) in `instructions/rules.md` cover all invariants:
+17 numbered rules (R-01 through R-17) in `instructions/rules.md` cover all invariants:
 no invented data, no secrets, human approval, traceability chain, step order, etc.
 
 ### Evaluation
@@ -134,6 +140,7 @@ docs/travel-booking-prd.pdf      reference PRD for the travel booking domain
     trace-tool-use.ps1           PostToolUse: append trace line to pipeline.log  [NEW]
     validate-agent-output.ps1    PostToolUse: check required sections + R-14 gate [NEW]
     enforce-budget.ps1           PostToolUse: BUDGET_80 / BUDGET_EXCEEDED per agent (needs CLAUDE_AGENT_NAME)
+    run-scope.ps1                dot-sourced helper: trace folder of the active run (CLAUDE_RUN_ID)
   scripts/pipeline-state.ps1     pipeline state manager (sole writer of docs/pipeline-state.json)
   tech-stack.md                  technology constraints
 docs/                            SDLC artifacts (requirements, architecture, ...)
@@ -147,7 +154,8 @@ instructions/
     agent-message.schema.json    agent-to-agent communication protocol          [NEW]
   guardrails.md                  input/output validation, approval gates        [NEW]
   story-scope.md                 per-story paths + isolation (R-16)             [NEW]
-  rules.md                       deterministic reusable rules (R-01–R-16)       [NEW]
+  run-scope.md                   per-run folders docs/runs/run-NN/ (R-17)       [NEW]
+  rules.md                       deterministic reusable rules (R-01–R-17)       [NEW]
   signals.md                     events/conditions/triggers                     [NEW]
   workflows.md                   WF-01–WF-13 routing + parallel execution       [NEW]
   evaluation-framework.md        eval metrics, rubrics, thresholds              [NEW]

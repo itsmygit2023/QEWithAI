@@ -43,7 +43,8 @@ These files apply to all agents and must be read by any agent that references th
 | [agent-config.md](agent-config.md) | Token budgets, retries, timeouts, circuit breaker, parallel execution map | `orchestrator`, all agents |
 | [guardrails.md](guardrails.md) | Input/output validation rules, approval gates, least-privilege tool access | All agents |
 | [story-scope.md](story-scope.md) | Per-story paths and isolation for running independent user stories in parallel (R-16) | All agents, `orchestrator` |
-| [rules.md](rules.md) | Deterministic reusable rules R-01 through R-16 | All agents |
+| [run-scope.md](run-scope.md) | One folder per end-to-end run: `docs/runs/run-NN/` path map and isolation (R-17) | All agents, `orchestrator` |
+| [rules.md](rules.md) | Deterministic reusable rules R-01 through R-17 | All agents |
 | [signals.md](signals.md) | Signal catalogue — events/conditions that trigger workflows | `orchestrator`, hooks |
 | [workflows.md](workflows.md) | Workflow definitions WF-01 through WF-13 (sequential + parallel routing) | `orchestrator` |
 | [evaluation-framework.md](evaluation-framework.md) | Eval metrics, rubrics, scoring thresholds, per-step procedure | `eval-agent`, `orchestrator` |

@@ -32,6 +32,12 @@ set `CLAUDE_STORY_ID`, use `-Story <KEY>` on every state call, take artifact pat
 tables below. Park a story with `blocked` while it waits on a reviewer/BA and offer to continue
 another story; start a second one only with the human's confirmation that it is independent.
 
+## Run mode (one folder per end-to-end execution)
+To keep executions separate, follow `run-scope.md`: start one with `pipeline-state.ps1 new-run` (or
+`/new-run`), pass `run` in every AgentMessage, set `CLAUDE_RUN_ID`, use `-Run <id>` on every state
+call, and take artifact paths from `pipeline-state.ps1 paths -Run <id>` in place of the `docs/<name>`
+paths in the tables below. Resume a run only when the human names it; never pick one from `CURRENT`.
+
 ## Context slices (R-09)
 Pass only these per step, never raw conversation history:
 

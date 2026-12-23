@@ -173,3 +173,15 @@ another story's folder. Full path map: `story-scope.md`.
 Applies to: all agents running in story mode, orchestrator.
 Enforced by: `validate-agent-output.ps1` (uses `CLAUDE_STORY_ID`), `pipeline-state.ps1`
 (refuses Step 1-8 updates without `-Story` once story pipelines exist).
+
+---
+
+## R-17 — Run Scope
+**When a run id is in play, an agent reads and writes only that run's folder.** Every `docs/` path
+moves to `docs/runs/<run>/` (state, documents, `stories/<KEY>/`, evals, traces). No agent writes
+another run's folder or the legacy shared `docs/` files while a run is active. A run is chosen only
+explicitly (`CLAUDE_RUN_ID` / `-Run`), never implicitly. Full path map: `run-scope.md`.
+
+Applies to: all agents running in run mode, orchestrator.
+Enforced by: `validate-agent-output.ps1` (uses `CLAUDE_RUN_ID`), `pipeline-state.ps1` (`-Run`),
+logging hooks (`run-scope.ps1`).
