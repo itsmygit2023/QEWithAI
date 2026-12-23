@@ -1,8 +1,8 @@
 {
     "schema_version":  2,
     "trace_id":  "run-01-20261217",
-    "updated_at":  "2026-12-23T14:22:54Z",
-    "current_step":  7,
+    "updated_at":  "2026-12-23T14:26:57Z",
+    "current_step":  8,
     "steps":  [
                   {
                       "step":  0,
@@ -107,12 +107,12 @@
                       "name":  "Verify",
                       "agent":  "verifier",
                       "artifact":  "docs/runs/run-01/verification-report.md",
-                      "status":  "awaiting_approval",
+                      "status":  "approved",
                       "retry_count":  0,
-                      "approved_at":  null,
-                      "commit":  null,
-                      "note":  "Re-verification 2026-12-23: 373 tests pass (257 backend + 116 frontend), lint/build clean; 9/11 reqs verified, NFR-1/NFR-3 partial (manual parts); eval rerun PASS. Awaiting human approval.",
-                      "updated_at":  "2026-12-23T14:22:54Z",
+                      "approved_at":  "2026-12-23T14:26:57Z",
+                      "commit":  "a395d46",
+                      "note":  "Approved by human 2026-12-23; eval rerun PASS; 373 tests pass; NFR-1/NFR-3 manual parts and coverage recorded as gaps.",
+                      "updated_at":  "2026-12-23T14:26:57Z",
                       "blocked_on":  null,
                       "blocked_since":  null
                   },
