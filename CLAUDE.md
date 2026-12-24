@@ -126,6 +126,11 @@ Hooks: `trace-tool-use.ps1` (all tools), `validate-agent-output.ps1` (Write/Edit
 
 ## Layout
 
+> **Path convention:** artifact paths written as `docs/<name>` throughout the agent, skill and instruction files are
+> the *legacy* form. In run mode (`CLAUDE_RUN_ID` / `-Run`) every one of them means `docs/runs/<run>/<name>`;
+> take the real path from `pipeline-state.ps1 paths -Run <run>` (see `instructions/run-scope.md`, R-17).
+> Current work lives in `docs/runs/run-01/`. Repo audits go in `docs/audits/<timestamp>_<slug>/`.
+
 ```
 CLAUDE.md                        this file (project memory)
 docs/travel-booking-prd.pdf      reference PRD for the travel booking domain
@@ -139,11 +144,14 @@ docs/travel-booking-prd.pdf      reference PRD for the travel booking domain
     check-step-artifacts.ps1     Stop: print SDLC progress summary
     trace-tool-use.ps1           PostToolUse: append trace line to pipeline.log  [NEW]
     validate-agent-output.ps1    PostToolUse: check required sections + R-14 gate [NEW]
-    enforce-budget.ps1           PostToolUse: BUDGET_80 / BUDGET_EXCEEDED per agent (needs CLAUDE_AGENT_NAME)
+    enforce-budget.ps1           PostToolUse: BUDGET_80 / BUDGET_EXCEEDED per agent (agent from hook input `agent_type`)
+    validate-commit-message.ps1  PreToolUse (Bash): R-11 commit-message format
     run-scope.ps1                dot-sourced helper: trace folder of the active run (CLAUDE_RUN_ID)
-  scripts/pipeline-state.ps1     pipeline state manager (sole writer of docs/pipeline-state.json)
+  scripts/pipeline-state.ps1     pipeline state manager (sole writer of pipeline-state.json and each run's manifest.json)
   tech-stack.md                  technology constraints
-docs/                            SDLC artifacts (requirements, architecture, ...)
+docs/                            SDLC artifacts; per-run copies live in docs/runs/run-NN/ (state, manifest.json, documents, evals, traces)
+  reference/                     shared guides (claude-folder-guide.md)
+  audits/                        repo audit reports, one folder per audit
   traces/                        pipeline.log (+ test-results.json, git-ignored); metrics.jsonl planned
   evals/                         per-step eval reports (e.g. implementation-eval-report.md)
 instructions/

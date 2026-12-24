@@ -54,6 +54,7 @@ The app serves seed data only; there is no database.
 |----------|---------|---------|
 | `PORT` | `3001` | API port. If you change it, update the proxy target in `src/frontend/vite.config.ts` |
 | `JWT_SECRET` | development fallback | Signs login tokens. The dev key is used only when `NODE_ENV=development`; **set this for any other use** |
+| `TRUST_PROXY` | unset (none) | Number of reverse-proxy hops in front of the API. Set it behind a proxy so the auth rate limit sees real client IPs; never set it when clients reach the API directly |
 | `AUTH_RATE_LIMIT_MAX` | `20` | Max auth requests per window, per client IP (`429` beyond it) |
 | `AUTH_RATE_LIMIT_WINDOW_MS` | `900000` | Auth rate-limit window (15 minutes) |
 
@@ -147,7 +148,7 @@ Where to read more:
 - [`CLAUDE.md`](CLAUDE.md) — project memory and architecture of the agent system
 - [`instructions/README.md`](instructions/README.md) — index of agent instructions, guardrails, signals, workflows and evaluation
 - [`docs/requirements.md`](docs/requirements.md) — product requirements
-- [`docs/claude-folder-guide.md`](docs/claude-folder-guide.md) — guide to the `.claude/` folder
+- [`docs/reference/claude-folder-guide.md`](docs/reference/claude-folder-guide.md) — guide to the `.claude/` folder
 
 > The hooks are PowerShell scripts, so the full pipeline tooling targets Windows.
 
