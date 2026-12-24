@@ -1,7 +1,7 @@
-<!-- agent: jira-story-writer | version: 2026-12-16 | step: 0 | trace: run-travel-booking-20261207 -->
+<!-- agent: jira-story-writer | version: 2026-12-21 | step: 0 | trace: run-travel-booking-20261207 -->
 # Jira Stories: Travel Booking App
 
-**Source:** docs/requirements.md (v1.0.0)
+**Source:** docs/requirements.md (v1.3.0)
 **Target:** Jira project `QWAC`, issue type Story
 **Mode:** Created (all stories S-1 to S-11 approved by the human and created 2026-12-16 as QWAC-9..QWAC-19; earlier keys QWAC-1..8 were deleted in Jira and are no longer valid). Estimates: Not Found. NFR priorities: Not Found (source states none).
 
@@ -136,5 +136,10 @@
 | NFR-1 | S-3, S-9 |
 | NFR-2 | S-1, S-2, S-10 |
 | NFR-3 | S-11 |
+| NFR-4 | None (no stories drafted or created; Jira key: Not Found) |
+| NFR-5 | None (no stories drafted or created; Jira key: Not Found) |
+| NFR-6 | None (no stories drafted or created; Jira key: Not Found) |
+
+NFR-4, NFR-5, NFR-6: no stories drafted or created. The human resolved OQ-4 on 2026-12-10, confirming these as product requirements with "no new Jira stories requested" (see docs/requirements.md open question 4; the Jira column for these rows is Not Found).
 
 Deferred/out of scope (no stories): booking, mock payment, My Trips.

@@ -41,7 +41,8 @@ switch -Wildcard ($tool) {
 
 $detailJson = $detail | ConvertTo-Json -Compress
 
-$logDir  = 'docs/traces'
+. "$PSScriptRoot/run-scope.ps1"
+$logDir  = $TraceDir
 $logFile = "$logDir/pipeline.log"
 
 # Create directory if needed (silent)

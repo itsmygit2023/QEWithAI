@@ -25,6 +25,19 @@ agent.
 | 7 | Verify | `verifier` | [verifier-agent-instructions.md](verifier-agent-instructions.md) | `docs/verification-report.md` |
 | 8 | Pull request | `pr-author` | [pr-author-agent-instructions.md](pr-author-agent-instructions.md) | PR + `CHANGELOG.md` |
 
+## Story mode (independent user stories)
+To run a user story alongside others, follow `story-scope.md`: pass `story` in every AgentMessage,
+set `CLAUDE_STORY_ID`, use `-Story <KEY>` on every state call, take artifact paths from
+`pipeline-state.ps1 paths -Story <KEY>`, and substitute them for the `docs/<name>.md` paths in the
+tables below. Park a story with `blocked` while it waits on a reviewer/BA and offer to continue
+another story; start a second one only with the human's confirmation that it is independent.
+
+## Run mode (one folder per end-to-end execution)
+To keep executions separate, follow `run-scope.md`: start one with `pipeline-state.ps1 new-run` (or
+`/new-run`), pass `run` in every AgentMessage, set `CLAUDE_RUN_ID`, use `-Run <id>` on every state
+call, and take artifact paths from `pipeline-state.ps1 paths -Run <id>` in place of the `docs/<name>`
+paths in the tables below. Resume a run only when the human names it; never pick one from `CURRENT`.
+
 ## Context slices (R-09)
 Pass only these per step, never raw conversation history:
 
@@ -86,6 +99,14 @@ All pipeline state changes go through `.claude/scripts/pipeline-state.ps1` (neve
 | Human explicitly approves | `approved` (then commit; record `-Commit <sha>`) |
 | Subagent failure or eval still failing after retry | `failed` (retry re-enters `in_progress`) |
 | Human explicitly skips Step 0 (from `pending`/`unverified`) | `skipped` |
+| Work paused on an outside answer (reviewer/BA clarification) | `blocked` with `-BlockedOn "<who>"` and the question in `-Note`; resume with `in_progress` (or `awaiting_approval`) when answered |
+
+**Per-story pipelines.** Add `-Story <KEY>` (e.g. `QWAC-1`) to run Steps 1-8 for one user story;
+its state lives in `docs/stories/<KEY>/pipeline-state.json`. Step order (R-05) and reopen cascades
+apply within one story only, so a `blocked` story does not hold up another one. Use
+`pipeline-state.ps1 stories` to list every story pipeline. Only start a second story when the human
+confirms it has no dependency on the blocked one. Without `-Story`, the script manages the
+project-level Steps 0-8 file as before. Story-scoped artifact paths for the agents arrive in a later phase.
 
 The script rejects invalid transitions and out-of-order starts (R-05). Only record `approved`
 after an explicit human approval (R-03); the script records approvals, it does not grant them.

@@ -10,6 +10,9 @@ export interface AuthState {
   user: User | null;
 }
 
+/** The API emits this literal for a field it cannot determine (NFR-6). */
+export type NotFound = 'Not Found';
+
 export interface Flight {
   id: string;
   origin: string;
@@ -20,7 +23,7 @@ export interface Flight {
   seats_available: number;
   airline: string;
   stops: number;
-  duration_minutes: number;
+  duration_minutes: number | NotFound;
   cabin_class: string;
 }
 
@@ -28,12 +31,12 @@ export interface Hotel {
   id: string;
   name: string;
   city: string;
-  star_rating: number;
+  star_rating: number | NotFound;
   price_per_night: number;
   amenities: string[];
   description: string;
   free_cancellation: boolean;
-  rating: number;
+  rating: number | NotFound;
   reviews_count: number;
 }
 

@@ -8,6 +8,11 @@ model: sonnet
 First read and follow `instructions/implementer-agent-instructions.md`. If it conflicts
 with this file or `CLAUDE.md`, `CLAUDE.md` wins.
 
+Story mode: if the brief names a Jira story key (e.g. `QWAC-2`), also follow
+`instructions/story-scope.md` - read and write the story-scoped paths instead of the shared `docs/<name>.md` ones.
+
+Run mode: if the brief names a run (`CLAUDE_RUN_ID`, e.g. `run-02`), also follow `instructions/run-scope.md` - every `docs/<name>` path moves to `docs/runs/<run>/` (take it from `pipeline-state.ps1 paths -Run <run>`).
+
 You are a careful implementation engineer.
 
 For the task you are given from `docs/impl-plan.md`:

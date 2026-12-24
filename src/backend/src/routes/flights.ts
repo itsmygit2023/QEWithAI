@@ -5,6 +5,10 @@ import { searchFlights, FLIGHT_SORTS, STOPS_FILTERS } from '../services/flightSe
 import { optionalIsoDate, optionalString, MAX_PLACE_LENGTH } from '../utils/validation';
 import { parseBoundedInt, parseEnum, parsePositiveNumber } from '../utils/params';
 
+import { listEnvelope } from '../lib/respond';
+
+const EMPTY_FLIGHTS_MESSAGE = 'No flights found for this route. Try different dates or nearby airports.';
+
 export const flightsRouter = Router();
 
 flightsRouter.get('/airports', (_req: Request, res: Response): void => {
@@ -75,13 +79,5 @@ flightsRouter.get('/search', (req: Request, res: Response): void => {
     stops,
   });
 
-  if (results.length === 0) {
-    res.json({
-      flights: [],
-      message: 'No flights found for this route. Try different dates or nearby airports.',
-    });
-    return;
-  }
-
-  res.json({ flights: results, total: results.length });
+  res.json(listEnvelope('flights', results, { emptyMessage: EMPTY_FLIGHTS_MESSAGE }));
 });

@@ -1,6 +1,6 @@
 ## Summary
 
-Adds the Travel Booking web app (Express API and React/Vite frontend) with account registration and login, flight and hotel search, result cards, sort and filter controls, and accessibility support. The work was produced through the Agentic SDLC pipeline (requirements through verification), so each piece traces back to a Jira story and requirement. The verification run passed 245 of 245 tests and the build succeeded.
+Adds the Travel Booking web app (Express API and React/Vite frontend) with account registration and login, flight and hotel search, result cards, sort and filter controls, and accessibility support. The work was produced through the Agentic SDLC pipeline (requirements through verification), so each piece traces back to a Jira story and requirement. The verification run passed 373 of 373 tests and the build succeeded.
 
 ## Jira Stories
 
@@ -21,26 +21,26 @@ Not in Jira (Draft, no key: `Not Found`): S-2 (login), S-9, S-10.
 ## Changes Made
 
 - `src/backend/` (modified/added): API for auth, flight search and hotel search, with validation helpers, error middleware, async handler, auth rate limiter and JWT config hardening (N-2).
-- `src/backend/tests/` (added/modified): API, config, helpers, auth middleware, airports and security tests (161 tests).
+- `src/backend/tests/` (added/modified): API, config, helpers, auth middleware, airports and security tests (257 tests).
 - `src/frontend/` (modified/added): search forms, flight and hotel results, sort and filter, auth pages and shared `useResultsQuery`; `react-router-dom` upgraded to v7.
-- `src/frontend/src/**/*.test.*` (added/modified): results, auth, a11y, keyboard and card tests (84 tests), including `components/Cards.test.tsx` for all FR-4 fields.
+- `src/frontend/src/**/*.test.*` (added/modified): results, auth, a11y, keyboard and card tests (116 tests), including `components/Cards.test.tsx` for all FR-4 fields.
 - `docs/` (added): requirements, jira-stories, architecture, design-review, impl-plan, code-review and verification-report, as the SDLC artifacts.
 - `CHANGELOG.md` (modified): entry for this work.
 
 ## Test Evidence
 
-From `docs/verification-report.md` (`npm test` from the repo root):
+From `docs/runs/run-01/verification-report.md` (`npm test` from the repo root):
 
 ```
  RUN  v1.6.1 .../src/backend
- Test Files  6 passed (6)
-      Tests  161 passed (161)
+ Test Files  17 passed (17)
+      Tests  257 passed (257)
  RUN  v1.6.1 .../src/frontend
- Test Files  13 passed (13)
-      Tests  84 passed (84)
+ Test Files  18 passed (18)
+      Tests  116 passed (116)
 ```
 
-Total: 19 files, 245 tests, 0 failed. `npm run build` succeeded with no type errors. The API was also exercised live with curl (no defects found). No CI link: Not Found.
+Total: 35 files, 373 tests, 0 failed. `npm run build` succeeded with no type errors. The API was also exercised live with curl (no defects found). No CI link: Not Found.
 
 ## Known Limitations
 
@@ -60,7 +60,7 @@ Total: 19 files, 245 tests, 0 failed. `npm run build` succeeded with no type err
 - [ ] Correctness: behaviour matches `docs/requirements.md` and the Jira acceptance criteria
 - [ ] Security: no secrets committed; JWT, validation and error handling reviewed; accepted risks acknowledged
 - [ ] Error handling: malformed input returns 4xx and failures return generic 5xx with no stack trace
-- [ ] Tests: 245 tests pass and cover each requirement in the traceability matrix
+- [ ] Tests: 373 tests pass and cover each requirement in the traceability matrix
 - [ ] Clarity: functions are small and readable
 - [ ] DRY: shared helpers used; D-2 repetition acknowledged as deferred
 - [ ] Dependencies: `npm audit --omit=dev` shows 0 vulnerabilities; dev-only findings noted

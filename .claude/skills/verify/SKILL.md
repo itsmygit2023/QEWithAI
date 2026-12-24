@@ -13,3 +13,11 @@ disable-model-invocation: true
 3. Confirm `docs/verification-report.md` contains raw test output and the FR/NFR -> test matrix.
 4. Run the pipeline gate: `node tests/check-pass-rate.mjs` (from repo root). Pass rate must be above 80% to advance; otherwise return to `/implement`.
 5. If anything fails, return to `/implement`; otherwise commit: `docs: add verification report`.
+
+Story mode: if invoked with a Jira story key (e.g. `QWAC-2`), follow `instructions/story-scope.md`:
+use the story-scoped paths (`pipeline-state.ps1 paths -Story <KEY>`), pass `-Story <KEY>` to every
+state call, and name the story in the commit scope, e.g. `docs(QWAC-2): ...`.
+
+Run mode: if a run is active (`--run run-NN` or `CLAUDE_RUN_ID`), follow `instructions/run-scope.md`:
+take every artifact path from `pipeline-state.ps1 paths -Run <id>` (plus `-Story <KEY>` in story mode)
+and pass `-Run <id>` to every state call.

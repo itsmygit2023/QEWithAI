@@ -2,7 +2,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import axe from 'axe-core';
+import { axeViolations } from './test-utils/axe';
 import App from './App';
 import * as api from './api';
 import { Flight, Hotel } from './types';
@@ -30,18 +30,6 @@ function renderAppAt(path: string) {
       <App />
     </QueryClientProvider>
   );
-}
-
-/**
- * Runs axe-core on the rendered page. The colour-contrast rule is excluded because jsdom has no
- * layout or canvas, so axe cannot compute it (it would only report "incomplete").
- */
-async function axeViolations(container: HTMLElement): Promise<string[]> {
-  const { violations } = await axe.run(container, {
-    runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'best-practice'] },
-    rules: { 'color-contrast': { enabled: false } },
-  });
-  return violations.map((v) => `${v.id}: ${v.help} -> ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`);
 }
 
 beforeEach(() => {

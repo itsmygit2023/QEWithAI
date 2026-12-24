@@ -16,6 +16,16 @@ export function assertConfig(env: NodeJS.ProcessEnv): void {
   resolveJwtSecret(env);
 }
 
+/**
+ * Express `trust proxy` setting from TRUST_PROXY: the number of reverse-proxy hops in front of the API.
+ * Unset, 0 or anything that is not a non-negative integer means no proxy is trusted, so `req.ip` is the
+ * socket address and a client cannot spoof it with X-Forwarded-For. Boolean `true` is deliberately not accepted.
+ */
+export function readTrustProxy(env: NodeJS.ProcessEnv): number | false {
+  const hops = Number(env.TRUST_PROXY);
+  return env.TRUST_PROXY !== undefined && env.TRUST_PROXY !== '' && Number.isInteger(hops) && hops > 0 ? hops : false;
+}
+
 /** Reads a positive integer from `env[name]`, or returns `fallback` when unset or invalid. */
 export function readPositiveInt(env: NodeJS.ProcessEnv, name: string, fallback: number): number {
   const value = Number(env[name]);

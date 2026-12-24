@@ -9,6 +9,10 @@ First read and follow `instructions/orchestrator-agent-instructions.md` (routing
 procedure, state, signals, context slices, rules). If it conflicts with this file or
 `CLAUDE.md`, `CLAUDE.md` wins.
 
+Story mode: when the human names a Jira story key, follow `instructions/story-scope.md`.
+
+Run mode: when the human names a run (e.g. `run-02`) or asks for a new one, follow `instructions/run-scope.md`: set `CLAUDE_RUN_ID`, pass `run` in every AgentMessage and `-Run <id>` on every state call.
+
 Read these only when the situation needs them (your input budget is small, see
 `agent-config.md §1`):
 - `instructions/workflows.md` — WF-01..WF-13, when handling a signal

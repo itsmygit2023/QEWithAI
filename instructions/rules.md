@@ -1,7 +1,6 @@
 # Deterministic Rules
 
-These rules are **always enforced**, regardless of context or agent. They are reusable across every pipeline step and every future extension. Each rule has an ID so it can be referenced
-in findings, signals, and evaluation reports.
+These rules are **always enforced**, regardless of context or agent. They are reusable across every pipeline step and every future extension. Each rule has an ID so it can be referenced in findings, signals, and evaluation reports.
 
 Reference domain: **Travel Booking Platform** (see `docs/travel-booking-prd.pdf`).
 
@@ -55,7 +54,9 @@ Checked by: `eval-agent` (completeness metric), `code-reviewer` (Correctness are
 ## R-05 — Step Order Enforced
 **Steps execute in order 0 → 8. No step starts before its gate artifact exists and is
 human-approved.** No step is skipped, reordered, or merged with another. Only Step 0 may be
-skipped, and only by explicit human choice.
+skipped, and only by explicit human choice. Order applies **within one story**: independent user
+stories (`-Story <KEY>` pipelines) may be at different steps; a story's blocked step still gates
+that story's later steps.
 
 Applies to: orchestrator.
 Enforced by: `check-step-artifacts.ps1` (Stop hook).
@@ -102,10 +103,7 @@ Rationale: controls token usage, reduces prompt injection surface.
 ---
 
 ## R-10 — Deterministic Failure Reporting
-**Failed steps are reported with the exact error or blocker.** An agent that cannot complete
-its task MUST NOT silently produce a partial artifact and claim success. It MUST set
-`output.status = "failed"` or `"partial"`, include `output.error`, and list what is missing
-in `output.not_found_items`.
+**Failed steps are reported with the exact error or blocker.** An agent that cannot complete its task MUST NOT silently produce a partial artifact and claim success. It MUST set `output.status = "failed"` or `"partial"`, include `output.error`, and list what is missing in `output.not_found_items`.
 
 Applies to: all agents.
 Enforced by: orchestrator (gate checks), eval-agent (workflow_success metric).
@@ -163,3 +161,27 @@ step must be re-run once before human escalation.
 
 Applies to: orchestrator, eval-agent.
 Threshold table: `evaluation-framework.md §4`.
+
+---
+
+## R-16 — Story Isolation
+**When a story key is in play, an agent reads and writes only that story's folder.** Step 1-4, 6
+and 7 artifacts live in `docs/stories/<KEY>/`; the shared `docs/architecture.md` is a read-only
+baseline (only `pr-author` folds the approved story delta into it at Step 8). No agent writes
+another story's folder. Full path map: `story-scope.md`.
+
+Applies to: all agents running in story mode, orchestrator.
+Enforced by: `validate-agent-output.ps1` (uses `CLAUDE_STORY_ID`), `pipeline-state.ps1`
+(refuses Step 1-8 updates without `-Story` once story pipelines exist).
+
+---
+
+## R-17 — Run Scope
+**When a run id is in play, an agent reads and writes only that run's folder.** Every `docs/` path
+moves to `docs/runs/<run>/` (state, documents, `stories/<KEY>/`, evals, traces). No agent writes
+another run's folder or the legacy shared `docs/` files while a run is active. A run is chosen only
+explicitly (`CLAUDE_RUN_ID` / `-Run`), never implicitly. Full path map: `run-scope.md`.
+
+Applies to: all agents running in run mode, orchestrator.
+Enforced by: `validate-agent-output.ps1` (uses `CLAUDE_RUN_ID`), `pipeline-state.ps1` (`-Run`),
+logging hooks (`run-scope.ps1`).

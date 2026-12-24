@@ -53,6 +53,16 @@
         "human"
       ]
     },
+    "story": {
+      "type": "string",
+      "description": "Jira story key when the message belongs to a per-story pipeline (see story-scope.md). Absent for the project-level pipeline.",
+      "pattern": "^[A-Z][A-Z0-9]*-[0-9]+$"
+    },
+    "run": {
+      "type": "string",
+      "description": "Run id when the message belongs to a run folder docs/runs/<run>/ (see run-scope.md). Absent for the legacy project-level layout.",
+      "pattern": "^run-[0-9]{2,}$"
+    },
     "step": {
       "type": "integer",
       "description": "SDLC step number (0–8; 0 = Jira stories) this message belongs to.",

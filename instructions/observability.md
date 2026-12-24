@@ -48,7 +48,7 @@ Example:
 | `STEP_FAILED` | agent / orchestrator | `step`, `agent`, `error`, `retry_count` |
 | `STEP_RETRY` | orchestrator | `step`, `agent`, `retry_count`, `reason` |
 | `STEP_SKIPPED` | orchestrator | `step`, `reason` |
-| `STEP_STATE` | `pipeline-state.ps1` | `step`, `from`, `to` (status transition in `docs/pipeline-state.json`) |
+| `STEP_STATE` | `pipeline-state.ps1` | `step`, `from`, `to`, and `story` when set (status transition in `docs/pipeline-state.json` or `docs/stories/<KEY>/pipeline-state.json`) |
 
 ### Tool call events (emitted by `trace-tool-use.ps1`)
 

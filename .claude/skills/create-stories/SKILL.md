@@ -20,3 +20,7 @@ are unavailable, tell the user to authenticate and stop.
 
 Done when approved stories exist in Jira, their keys are recorded in `docs/jira-stories.md`,
 and the file is committed.
+
+Run mode: if a run is active (`--run run-NN` or `CLAUDE_RUN_ID`), follow `instructions/run-scope.md`:
+take every artifact path from `pipeline-state.ps1 paths -Run <id>` (plus `-Story <KEY>` in story mode)
+and pass `-Run <id>` to every state call.

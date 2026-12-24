@@ -17,8 +17,9 @@ foreach ($t in $targets) {
         $tid = if ($env:CLAUDE_TRACE_ID) { $env:CLAUDE_TRACE_ID } else { 'unknown-trace' }
         $ag  = if ($env:CLAUDE_AGENT_NAME) { $env:CLAUDE_AGENT_NAME } else { 'unknown-agent' }
         $logLine = "$ts`tERROR`t$tid`t$ag`tSECRET_DETECTED`t{`"blocked_target`":`"$($t.Substring(0,[Math]::Min(120,$t.Length)))`",`"tool`":`"$($data.tool_name)`"}"
-        New-Item -ItemType Directory -Path 'docs/traces' -Force | Out-Null
-        try { Add-Content -Path 'docs/traces/pipeline.log' -Value $logLine -Encoding UTF8 } catch {}
+        . "$PSScriptRoot/run-scope.ps1"
+        New-Item -ItemType Directory -Path $TraceDir -Force | Out-Null
+        try { Add-Content -Path "$TraceDir/pipeline.log" -Value $logLine -Encoding UTF8 } catch {}
         [Console]::Error.WriteLine("Blocked: '$t' looks like a secret/credential file. Secrets must never be read, written or printed.")
         exit 2
     }

@@ -1,4 +1,4 @@
-import { Hotel } from '../types';
+import { Hotel, NotFound } from '../types';
 
 interface Props {
   hotel: Hotel;
@@ -6,7 +6,8 @@ interface Props {
   guests: number;
 }
 
-function Stars({ count }: { count: number }) {
+function Stars({ count }: { count: number | NotFound }) {
+  if (typeof count !== 'number') return <span className="text-sm text-gray-600">{count}</span>;
   return (
     <span className="text-yellow-400 text-sm" aria-label={`${count} stars`}>
       {'★'.repeat(count)}{'☆'.repeat(5 - count)}
@@ -51,7 +52,7 @@ export default function HotelCard({ hotel, nights, guests }: Props) {
 
           <div className="flex items-center gap-3 mt-3">
             <span className="bg-blue-600 text-white text-xs font-bold px-2 py-0.5 rounded">
-              {hotel.rating.toFixed(1)}
+              {typeof hotel.rating === 'number' ? hotel.rating.toFixed(1) : hotel.rating}
             </span>
             <span className="text-xs text-gray-500">{hotel.reviews_count.toLocaleString()} reviews</span>
             {hotel.free_cancellation && (

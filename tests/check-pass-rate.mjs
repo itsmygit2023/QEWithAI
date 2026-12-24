@@ -1,5 +1,5 @@
 // Pipeline gate: runs BOTH backend and frontend test suites and exits 0 only when
-// the combined pass rate is above THRESHOLD (80%). Covers all 245+ tests.
+// the combined pass rate is above THRESHOLD (80%). Covers all backend and frontend tests (373 at last verification).
 // Usage: node tests/check-pass-rate.mjs   (from repo root)
 import { spawnSync } from 'node:child_process';
 import { readFileSync, mkdirSync } from 'node:fs';
@@ -47,7 +47,11 @@ if (!total) {
 }
 
 const rate = (passed / total) * 100;
-const pass = rate > THRESHOLD;
+// Root pipeline tests (tests/*.test.ts) must pass too; they guard the run/story isolation rules.
+const vitestBin = path.join(backend, 'node_modules', 'vitest', 'vitest.mjs');
+console.log('\n── Pipeline tests ──');
+const pipeline = spawnSync(process.execPath, [vitestBin, 'run', '--config', path.join(root, 'tests', 'vitest.config.mjs')], { cwd: root, stdio: 'inherit' });
+const pass = rate > THRESHOLD && pipeline.status === 0;
 
 console.log(`\nBackend:  ${rB?.numPassedTests ?? '?'}/${rB?.numTotalTests ?? '?'} passed`);
 console.log(`Frontend: ${rF?.numPassedTests ?? '?'}/${rF?.numTotalTests ?? '?'} passed`);
