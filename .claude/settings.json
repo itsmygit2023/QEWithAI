@@ -22,11 +22,8 @@
       "Bash(npm run:*)",
       "Bash(npx:*)",
       "Bash(node:*)",
-      "Bash(git push:*)",
       "Write(CHANGELOG.md)",
       "Edit(CHANGELOG.md)",
-      "Write(.claude/**)",
-      "Edit(.claude/**)",
       "Write(README.md)",
       "Edit(README.md)"
     ],
@@ -35,6 +32,12 @@
       "Read(.env.*)",
       "Read(**/*.pem)",
       "Read(**/*.key)",
+      "Read(config)",
+      "Read(.claude/settings.local.json)",
+      "Write(.claude/settings.json)",
+      "Edit(.claude/settings.json)",
+      "Write(.claude/hooks/**)",
+      "Edit(.claude/hooks/**)",
       "Read(**/secrets/**)",
       "Bash(git push --force:*)",
       "Bash(git merge:*)",
@@ -55,7 +58,7 @@
   "hooks": {
     "PreToolUse": [
       {
-        "matcher": "Bash(git commit:*)",
+        "matcher": "Bash",
         "hooks": [
           {
             "type": "command",

@@ -2,7 +2,8 @@
 Set-Location (Split-Path (Split-Path $PSScriptRoot -Parent) -Parent)
 # PostToolUse hook: estimate tokens used per agent and enforce the budgets in
 # instructions/agent-config.md §1. Emits BUDGET_80 (warn) and BUDGET_EXCEEDED (halt, exit 2).
-# Needs CLAUDE_AGENT_NAME (set by the orchestrator); without it the hook does nothing.
+# The agent is taken from the hook input's `agent_type` (set by Claude Code inside a subagent), falling back to
+# CLAUDE_AGENT_NAME. Calls from the main session (no agent) are not budgeted.
 
 $budgets = @{
     'orchestrator' = 5000; 'jira-story-writer' = 12000; 'requirements-analyst' = 12000
@@ -11,10 +12,10 @@ $budgets = @{
     'pr-author' = 9000; 'eval-agent' = 9000
 }  # max input + max output tokens per agent
 
-$agent = $env:CLAUDE_AGENT_NAME
-if (-not $agent -or -not $budgets.ContainsKey($agent)) { exit 0 }
-
 try { $data = [Console]::In.ReadToEnd() | ConvertFrom-Json } catch { exit 0 }
+
+$agent = if ($data.agent_type) { [string]$data.agent_type } else { $env:CLAUDE_AGENT_NAME }
+if (-not $agent -or -not $budgets.ContainsKey($agent)) { exit 0 }
 
 $traceId   = if ($env:CLAUDE_TRACE_ID) { $env:CLAUDE_TRACE_ID } else { 'unknown-trace' }
 . "$PSScriptRoot/run-scope.ps1"

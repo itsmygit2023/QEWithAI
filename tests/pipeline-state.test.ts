@@ -159,6 +159,17 @@ describe.skipIf(!shellAvailable)('pipeline-state.ps1 - run folders', () => {
     expect(run('runs').out).toMatch(/\* run-02/);
   });
 
+  it('writes a manifest per run that tracks status, agents and skills used', () => {
+    run('new-run');
+    const file = runFile('run-01', 'manifest.json');
+    const manifest = () => JSON.parse(readFileSync(file, 'utf8'));
+    expect(manifest()).toMatchObject({ run_id: 'run-01', status: 'pending', agents_used: [], skills_used: [] });
+    run('set', '-Run', 'run-01', '-Step', '0', '-Status', 'in_progress');
+    expect(manifest()).toMatchObject({ status: 'in_progress', agents_used: ['jira-story-writer'], skills_used: ['create-stories'] });
+    expect(run('manifest').code).not.toBe(0); // needs a run id
+    expect(run('manifest', '-Run', 'run-01').code).toBe(0);
+  });
+
   it('runs are isolated: a step set in run-01 does not touch run-02 or the legacy file', () => {
     run('new-run');
     run('new-run');

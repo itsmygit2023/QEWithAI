@@ -23,6 +23,7 @@
     paths [-Story K]                          print the artifact path of every step (see instructions/story-scope.md)
     new-run                                   create the next docs/runs/run-NN/ folder, init its state, point CURRENT at it
     runs                                      list run folders (marks the CURRENT one)
+    manifest -Run run-NN                      (re)write docs/runs/run-NN/manifest.json (run id, status, agents and skills used); also refreshed on every state save
 
   Runs (optional): -Run run-NN (or env CLAUDE_RUN_ID) moves every path under docs/runs/run-NN/:
   state, documents, stories/<KEY>/ and traces/. With no run, paths are exactly the legacy ones.
@@ -39,7 +40,7 @@
 #>
 param(
     [Parameter(Position = 0)]
-    [ValidateSet('init', 'show', 'current', 'set', 'stories', 'paths', 'new-run', 'runs')]
+    [ValidateSet('init', 'show', 'current', 'set', 'stories', 'paths', 'new-run', 'runs', 'manifest')]
     [string]$Command = 'show',
     [int]$Step = -1,
     [ValidateSet('pending', 'in_progress', 'awaiting_approval', 'approved', 'failed', 'skipped', 'unverified', 'blocked')]
@@ -134,6 +135,35 @@ function Save-State($State) {
     $path = Join-Path (Get-Location) $StateFile
     New-Item -ItemType Directory -Force -Path (Split-Path $path) | Out-Null
     [IO.File]::WriteAllText($path, $json + "`n", (New-Object Text.UTF8Encoding $false))
+    Save-Manifest $State
+}
+
+# Slash command that drives each step; recorded in the run manifest next to the agent.
+$StepSkills = @{ 0 = 'create-stories'; 1 = 'requirements'; 2 = 'architecture'; 3 = 'design-review'
+                 4 = 'impl-plan'; 5 = 'implement'; 6 = 'code-review-checklist'; 7 = 'verify'; 8 = 'create-pr' }
+
+# <run>/manifest.json: run id, status, agents and skills used. Derived from the project state on
+# every save (story state files do not write it); created_at survives rewrites.
+function Save-Manifest($State) {
+    if (-not $Run -or $Story) { return }
+    $path = Join-Path (Get-Location) "$DocsBase/manifest.json"
+    $created = $State.updated_at
+    if (Test-Path $path) { $created = (Get-Content $path -Raw | ConvertFrom-Json).created_at }
+    $started = @($State.steps | Where-Object { $_.status -ne 'pending' })
+    $status = if ($null -eq $State.current_step) { 'complete' } elseif ($started.Count) { 'in_progress' } else { 'pending' }
+    $manifest = [ordered]@{
+        run_id       = $Run
+        trace_id     = $State.trace_id
+        status       = $status
+        created_at   = $created
+        updated_at   = $State.updated_at
+        current_step = $State.current_step
+        state_file   = $StateFile
+        agents_used  = @($started | ForEach-Object { $_.agent })
+        skills_used  = @($started | ForEach-Object { $StepSkills[[int]$_.step] })
+        steps        = @($State.steps | ForEach-Object { [ordered]@{ step = $_.step; agent = $_.agent; skill = $StepSkills[[int]$_.step]; status = $_.status } })
+    }
+    [IO.File]::WriteAllText($path, ($manifest | ConvertTo-Json -Depth 4) + "`n", (New-Object Text.UTF8Encoding $false))
 }
 
 # Reads any schema version; v1 files gain the blocked_* fields in memory (written back on next save).
@@ -349,4 +379,9 @@ switch ($Command) {
         New-Run
     }
     'runs'    { Show-Runs }
+    'manifest' {
+        if (-not $Run -or $Story) { Fail "'manifest' needs -Run <id> (or CLAUDE_RUN_ID) and no -Story." }
+        Save-Manifest (Read-State)
+        "Wrote $DocsBase/manifest.json"
+    }
 }

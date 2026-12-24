@@ -1,6 +1,7 @@
 ---
 name: new-run
-description: Start a new end-to-end pipeline run in its own folder (docs/runs/run-NN/) so its documents, state and traces stay separate from other runs. Prints the new run id.
+description: Start a new end-to-end pipeline run in its own folder (docs/runs/run-NN/) with a manifest.json, so its documents, state and traces stay separate from other runs. Use when the human wants a fresh end-to-end run; prints the new run id.
+disable-model-invocation: true
 argument-hint: ""
 ---
 

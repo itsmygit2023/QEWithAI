@@ -1,6 +1,6 @@
 ---
 name: pipeline-status
-description: Show the SDLC pipeline state (per-step status, retries, approvals, next step) from docs/pipeline-state.json. Read-only; use at the start of a session to see where the pipeline stands.
+description: Show the SDLC pipeline state (per-step status, retries, approvals, next step) from the run's pipeline-state.json (docs/runs/<run>/ or legacy docs/). Read-only. Use when starting a session, resuming, or asked where the pipeline stands.
 argument-hint: ""
 ---
 

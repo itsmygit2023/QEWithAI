@@ -92,7 +92,8 @@ $allowedPrefixes = @(
     'CHANGELOG.md', 'CLAUDE.md', 'README.md',
     '.claude/', 'instructions/',
     'inputs/', 'package.json', 'eslint.config.mjs',
-    '.gitignore', '.gitkeep'
+    '.gitignore', '.gitkeep',
+    'runs/'   # repo audits and other non-pipeline runs (runs/<timestamp>_<slug>/)
 )
 $pathAllowed = $false
 foreach ($prefix in $allowedPrefixes) {
@@ -104,7 +105,7 @@ if (-not $pathAllowed) {
     Write-HookBlocked 'path-not-allowed'
     [Console]::Error.WriteLine(
         "Blocked: '$filePath' is outside allowed paths. " +
-        "Allowed: docs/, src/, tests/, CHANGELOG.md, CLAUDE.md, README.md, .claude/, instructions/, inputs/, package.json, eslint.config.mjs. " +
+        "Allowed: docs/, src/, tests/, CHANGELOG.md, CLAUDE.md, README.md, .claude/, instructions/, inputs/, runs/, package.json, eslint.config.mjs. " +
         "If this path is intentional, get explicit orchestrator approval first."
     )
     exit 2
