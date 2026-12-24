@@ -14,6 +14,9 @@ const BCRYPT_ROUNDS = 10;
 
 const users = new Map<string, User>();
 
+// Compared against when the email is unknown, so unknown and wrong-password logins take the same time.
+const DUMMY_PASSWORD_HASH = bcrypt.hashSync('timing-equalisation-only', BCRYPT_ROUNDS);
+
 authRouter.use(['/register', '/login'], createAuthRateLimiter());
 
 export function authResponse(user: User) {
@@ -61,7 +64,7 @@ authRouter.post('/login', asyncHandler(async (req: Request, res: Response): Prom
   }
 
   const user = users.get((body.email as string).toLowerCase());
-  const valid = user !== undefined && (await bcrypt.compare(body.password as string, user.password_hash));
+  const valid = await bcrypt.compare(body.password as string, user?.password_hash ?? DUMMY_PASSWORD_HASH);
   if (!user || !valid) {
     res.status(401).json({ error: 'Invalid email or password' });
     return;

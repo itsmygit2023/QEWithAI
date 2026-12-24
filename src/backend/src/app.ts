@@ -1,5 +1,7 @@
 import express from 'express';
 import cors from 'cors';
+import helmet from 'helmet';
+import { readTrustProxy } from './config';
 import { authRouter } from './routes/auth';
 import { flightsRouter } from './routes/flights';
 import { hotelsRouter } from './routes/hotels';
@@ -7,6 +9,8 @@ import { errorHandler } from './middleware/errorHandler';
 
 export const app = express();
 
+app.set('trust proxy', readTrustProxy(process.env));
+app.use(helmet());
 app.use(cors({ origin: ['http://localhost:5173', 'http://localhost:4173'] }));
 app.use(express.json());
 
